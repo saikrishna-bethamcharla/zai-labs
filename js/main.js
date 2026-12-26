@@ -12,22 +12,6 @@
     window.scrollTo(0, 0);
   });
 
-  // Loader — only lock the page when a loader is actually on it,
-  // and never leave it locked if an asset is slow.
-  const loader = document.getElementById('loader');
-  if (loader) {
-    document.body.style.overflow = 'hidden';
-    let released = false;
-    const release = () => {
-      if (released) return;
-      released = true;
-      loader.classList.add('done');
-      document.body.style.overflow = '';
-    };
-    window.addEventListener('load', () => setTimeout(release, 350));
-    setTimeout(release, 2500);   // safety net
-  }
-
   // Header
   const header = document.getElementById('header');
   if (header) {
@@ -46,23 +30,43 @@
   if (toggle && mobile) {
     document.body.appendChild(mobile);
 
-    toggle.addEventListener('click', () => {
-      const open = mobile.classList.toggle('open');
+    const behind = document.querySelectorAll('main, footer, .wa-float, .scroll-top');
+    const setMenu = (open) => {
+      mobile.classList.toggle('open', open);
       toggle.classList.toggle('open', open);
-      toggle.setAttribute('aria-expanded', open);
-      mobile.setAttribute('aria-hidden', !open);
+      toggle.setAttribute('aria-expanded', String(open));
+      mobile.setAttribute('aria-hidden', String(!open));
       document.body.style.overflow = open ? 'hidden' : '';
+      // Keep keyboard focus inside the open menu
+      behind.forEach(el => { el.inert = open; });
+    };
+
+    toggle.addEventListener('click', () => setMenu(!mobile.classList.contains('open')));
+    mobile.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && mobile.classList.contains('open')) {
+        setMenu(false);
+        toggle.focus();
+      }
     });
-    mobile.querySelectorAll('a').forEach(a => {
-      a.addEventListener('click', () => {
-        mobile.classList.remove('open');
-        toggle.classList.remove('open');
-        toggle.setAttribute('aria-expanded', 'false');
-        mobile.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
-      });
-    });
+    // The menu button disappears at 920px, so never leave the menu open there
+    window.matchMedia('(min-width: 920px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
   }
+
+  // Pause / play every looping animation on the site
+  const root = document.documentElement;
+  const motionBtns = document.querySelectorAll('[data-motion-toggle]');
+  const labelMotion = () => {
+    const paused = root.classList.contains('motion-paused');
+    motionBtns.forEach(b => { b.textContent = paused ? 'Play animations' : 'Pause animations'; });
+  };
+  motionBtns.forEach(b => b.addEventListener('click', () => {
+    const paused = root.classList.toggle('motion-paused');
+    try { localStorage.setItem('zl-motion', paused ? 'paused' : 'playing'); } catch (e) {}
+    labelMotion();
+    document.dispatchEvent(new Event('zl-motion'));
+  }));
+  labelMotion();
 
   // Creative Cascading Scroll Reveals with Intelligent Grid Stagger
   const revealGrids = document.querySelectorAll(
@@ -92,8 +96,10 @@
   const cards = document.querySelectorAll('.project-card');
   btns.forEach(btn => {
     btn.addEventListener('click', () => {
-      btns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      btns.forEach(b => {
+        b.classList.toggle('active', b === btn);
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
       const f = btn.dataset.filter;
       cards.forEach(c => {
         const cats = (c.dataset.category || '').split(/\s+/);
@@ -182,7 +188,7 @@
         }
       }
 
-      raf = requestAnimationFrame(frame);
+      raf = root.classList.contains('motion-paused') ? null : requestAnimationFrame(frame);
     }
 
     function start() {
@@ -191,7 +197,8 @@
       frame();
     }
 
-    window.addEventListener('resize', () => { size(); spawn(); });
+    document.addEventListener('zl-motion', () => { if (!raf && particles) frame(); });
+    window.addEventListener('resize', () => { size(); spawn(); if (!raf) frame(); });
     canvas.addEventListener('mousemove', e => {
       const r = canvas.getBoundingClientRect();
       mouse.x = e.clientX - r.left;

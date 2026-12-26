@@ -3,18 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script>if('scrollRestoration' in history){history.scrollRestoration='manual';}window.scrollTo(0,0);</script>
   <title>Zai Labs Private Limited — Innovating Tomorrow</title>
   <meta name="description" content="Zai Labs combines artificial intelligence, technology and creative excellence to transform ideas into powerful digital experiences.">
   <meta name="theme-color" content="#02040a">
+  <script src="js/head.js?v=20261227"></script>
   <!-- Google Analytics 4 -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z7P6HMKLRH"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-Z7P6HMKLRH');
-  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -29,29 +23,24 @@
   <meta property="og:url" content="https://zailabs.co.in/">
   <meta property="og:title" content="Zai Labs — Innovating Tomorrow">
   <meta property="og:description" content="AI. Technology. Creativity. Built for the Future.">
-  <meta property="og:image" content="https://zailabs.co.in/assets/og-image.png">
+  <meta property="og:image" content="https://zailabs.co.in/assets/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Zai Labs — AI, Technology, Creativity, Media">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Zai Labs — Innovating Tomorrow">
   <meta name="twitter:description" content="AI. Technology. Creativity. Built for the Future.">
-  <meta name="twitter:image" content="https://zailabs.co.in/assets/og-image.png">
-  <link rel="stylesheet" href="css/styles.css?v=20261226">
+  <meta name="twitter:image" content="https://zailabs.co.in/assets/og-image.jpg">
+  <link rel="stylesheet" href="css/styles.css?v=20261227">
 </head>
 <body>
-    <div class="loader" id="loader">
-        <div class="loader-inner">
-            <div class="loader-text gradient-text">ZAI&nbsp;LABS</div>
-            <div class="loader-bar"><span></span></div>
-        </div>
-    </div>
+  <a class="skip-link" href="#main">Skip to content</a>
     <div class="noise" aria-hidden="true"></div>
 
     <header class="header" id="header">
         <div class="container header-inner">
             <a href="index.html" class="logo" aria-label="Zai Labs Home">
-                <img src="assets/logo.png" alt="Zai Labs" class="logo-mark" width="42" height="42">
+                <img src="assets/logo.webp" alt="Zai Labs" class="logo-mark" width="42" height="42">
                 <span class="logo-text">ZAI&nbsp;LABS</span>
             </a>
             <nav class="nav-desktop" aria-label="Main">
@@ -63,7 +52,7 @@
                 <a href="contact.html">Contact</a>
             </nav>
             <a href="contact.html" class="btn btn-cta">Start a Project</a>
-            <button type="button" class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false">
+            <button type="button" class="nav-toggle" id="navToggle" aria-controls="navMobile" aria-label="Menu" aria-expanded="false">
                 <span></span><span></span><span></span>
             </button>
         </div>
@@ -77,6 +66,8 @@
             <a href="contact.html" class="btn btn-primary">Start a Project</a>
         </div>
     </header>
+
+  <main id="main" tabindex="-1">
 
     <section class="hero" id="hero">
         <canvas id="heroCanvas" aria-hidden="true"></canvas>
@@ -139,6 +130,8 @@
     </div>
 
     <!-- ESTEEMED CLIENTS & BRAND PARTNERS MARQUEE -->
+    <div class="motion-bar"><button type="button" class="motion-toggle" data-motion-toggle>Pause animations</button></div>
+
     <section class="clients-marquee-section" aria-label="Esteemed Clients and Brand Partners">
         <div class="clients-marquee-head reveal">
             <span class="clients-marquee-kicker">Esteemed Clients &amp; Brand Partners</span>
@@ -147,76 +140,76 @@
             <div class="clients-marquee-track">
                 <!-- 01. Vasudha Pharma -->
                 <div class="client-logo-item" title="Vasudha Pharma Chem Limited">
-                    <img src="assets/vasudha-logo.jpg" alt="Vasudha Pharma Chem Limited" title="Vasudha Pharma Chem Limited" class="client-logo-only" loading="lazy">
+                    <img src="assets/vasudha-logo.webp" alt="Vasudha Pharma Chem Limited" title="Vasudha Pharma Chem Limited" class="client-logo-only" loading="lazy" width="660" height="660">
                 </div>
 
                 <!-- 02. Pranic Healing -->
                 <div class="client-logo-item" title="Pranic Healing AP &amp; Telangana">
-                    <img src="assets/pranic-logo.png" alt="Pranic Healing AP &amp; Telangana" title="Pranic Healing AP &amp; Telangana" class="client-logo-only" loading="lazy">
+                    <img src="assets/pranic-logo.webp" alt="Pranic Healing AP &amp; Telangana" title="Pranic Healing AP &amp; Telangana" class="client-logo-only" loading="lazy" width="447" height="447">
                 </div>
 
                 <!-- 03. Neo Belva CDC -->
                 <div class="client-logo-item" title="Neo Belva Child Development Centre">
-                    <img src="assets/client-neo-belva.png" alt="Neo Belva Child Development Centre" title="Neo Belva Child Development Centre" class="client-logo-only" loading="lazy">
+                    <img src="assets/client-neo-belva.webp" alt="Neo Belva Child Development Centre" title="Neo Belva Child Development Centre" class="client-logo-only" loading="lazy" width="660" height="422">
                 </div>
 
                 <!-- 04. Belva Child Autism Foundation -->
                 <div class="client-logo-item" title="Belva Child Autism Foundation">
-                    <img src="assets/client-belva-foundation.jpg" alt="Belva Child Autism Foundation" title="Belva Child Autism Foundation" class="client-logo-only" loading="lazy">
+                    <img src="assets/client-belva-foundation.webp" alt="Belva Child Autism Foundation" title="Belva Child Autism Foundation" class="client-logo-only" loading="lazy" width="660" height="660">
                 </div>
 
                 <!-- 05. Rashmi Katari / Virupaksha Niramayata -->
                 <div class="client-logo-item" title="Dr. Rashmi Katari — Virupaksha Niramayata">
-                    <img src="assets/client-rashmi-logo.png" alt="Dr. Rashmi Katari — Virupaksha Niramayata" title="Dr. Rashmi Katari — Virupaksha Niramayata" class="client-logo-only" loading="lazy">
+                    <img src="assets/client-rashmi-logo.webp" alt="Dr. Rashmi Katari — Virupaksha Niramayata" title="Dr. Rashmi Katari — Virupaksha Niramayata" class="client-logo-only" loading="lazy" width="350" height="104">
                 </div>
 
                 <!-- 06. Abacus Campus Brain Gym -->
                 <div class="client-logo-item" title="Abacus Campus Brain Gym">
-                    <img src="assets/client-abacus-campus.jpg" alt="Abacus Campus Brain Gym" title="Abacus Campus Brain Gym" class="client-logo-only" loading="lazy">
+                    <img src="assets/client-abacus-campus.webp" alt="Abacus Campus Brain Gym" title="Abacus Campus Brain Gym" class="client-logo-only" loading="lazy" width="660" height="660">
                 </div>
 
                 <!-- 07. Godavari Ghee -->
                 <div class="client-logo-item" title="Godavari Ghee">
-                    <img src="assets/client-godavari-ghee.jpg" alt="Godavari Ghee" title="Godavari Ghee" class="client-logo-only" loading="lazy">
+                    <img src="assets/client-godavari-ghee.webp" alt="Godavari Ghee" title="Godavari Ghee" class="client-logo-only" loading="lazy" width="660" height="315">
                 </div>
 
                 <!-- 08. Hindu Dharmika Peetham -->
                 <div class="client-logo-item" title="Hindu Dharmika Peetham">
-                    <img src="assets/client-hindu-dharmika-peetham.png" alt="Hindu Dharmika Peetham" title="Hindu Dharmika Peetham" class="client-logo-only" loading="lazy">
+                    <img src="assets/client-hindu-dharmika-peetham.webp" alt="Hindu Dharmika Peetham" title="Hindu Dharmika Peetham" class="client-logo-only" loading="lazy" width="447" height="447">
                 </div>
 
                 <!-- 09. Aura Organics -->
                 <div class="client-logo-item" title="Aura Organics Botanical Wellness">
-                    <img src="assets/client-aura-organics.png" alt="Aura Organics Botanical Wellness" title="Aura Organics Botanical Wellness" class="client-logo-only" loading="lazy">
+                    <img src="assets/client-aura-organics.webp" alt="Aura Organics Botanical Wellness" title="Aura Organics Botanical Wellness" class="client-logo-only" loading="lazy" width="173" height="111">
                 </div>
 
                 <!-- Duplicate set for seamless continuous marquee loop -->
                 <div class="client-logo-item" title="Vasudha Pharma Chem Limited" aria-hidden="true">
-                    <img src="assets/vasudha-logo.jpg" alt="Vasudha Pharma Chem Limited" title="Vasudha Pharma Chem Limited" class="client-logo-only" loading="lazy">
+                    <img src="assets/vasudha-logo.webp" alt="Vasudha Pharma Chem Limited" title="Vasudha Pharma Chem Limited" class="client-logo-only" loading="lazy" width="660" height="660">
                 </div>
                 <div class="client-logo-item" title="Pranic Healing AP &amp; Telangana" aria-hidden="true">
-                    <img src="assets/pranic-logo.png" alt="Pranic Healing AP &amp; Telangana" title="Pranic Healing AP &amp; Telangana" class="client-logo-only" loading="lazy">
+                    <img src="assets/pranic-logo.webp" alt="Pranic Healing AP &amp; Telangana" title="Pranic Healing AP &amp; Telangana" class="client-logo-only" loading="lazy" width="447" height="447">
                 </div>
                 <div class="client-logo-item" title="Neo Belva Child Development Centre" aria-hidden="true">
-                    <img src="assets/client-neo-belva.png" alt="Neo Belva Child Development Centre" title="Neo Belva Child Development Centre" class="client-logo-only" loading="lazy">
+                    <img src="assets/client-neo-belva.webp" alt="Neo Belva Child Development Centre" title="Neo Belva Child Development Centre" class="client-logo-only" loading="lazy" width="660" height="422">
                 </div>
                 <div class="client-logo-item" title="Belva Child Autism Foundation" aria-hidden="true">
-                    <img src="assets/client-belva-foundation.jpg" alt="Belva Child Autism Foundation" title="Belva Child Autism Foundation" class="client-logo-only" loading="lazy">
+                    <img src="assets/client-belva-foundation.webp" alt="Belva Child Autism Foundation" title="Belva Child Autism Foundation" class="client-logo-only" loading="lazy" width="660" height="660">
                 </div>
                 <div class="client-logo-item" title="Dr. Rashmi Katari — Virupaksha Niramayata" aria-hidden="true">
-                    <img src="assets/client-rashmi-logo.png" alt="Dr. Rashmi Katari — Virupaksha Niramayata" title="Dr. Rashmi Katari — Virupaksha Niramayata" class="client-logo-only" loading="lazy">
+                    <img src="assets/client-rashmi-logo.webp" alt="Dr. Rashmi Katari — Virupaksha Niramayata" title="Dr. Rashmi Katari — Virupaksha Niramayata" class="client-logo-only" loading="lazy" width="350" height="104">
                 </div>
                 <div class="client-logo-item" title="Abacus Campus Brain Gym" aria-hidden="true">
-                    <img src="assets/client-abacus-campus.jpg" alt="Abacus Campus Brain Gym" title="Abacus Campus Brain Gym" class="client-logo-only" loading="lazy">
+                    <img src="assets/client-abacus-campus.webp" alt="Abacus Campus Brain Gym" title="Abacus Campus Brain Gym" class="client-logo-only" loading="lazy" width="660" height="660">
                 </div>
                 <div class="client-logo-item" title="Godavari Ghee" aria-hidden="true">
-                    <img src="assets/client-godavari-ghee.jpg" alt="Godavari Ghee" title="Godavari Ghee" class="client-logo-only" loading="lazy">
+                    <img src="assets/client-godavari-ghee.webp" alt="Godavari Ghee" title="Godavari Ghee" class="client-logo-only" loading="lazy" width="660" height="315">
                 </div>
                 <div class="client-logo-item" title="Hindu Dharmika Peetham" aria-hidden="true">
-                    <img src="assets/client-hindu-dharmika-peetham.png" alt="Hindu Dharmika Peetham" title="Hindu Dharmika Peetham" class="client-logo-only" loading="lazy">
+                    <img src="assets/client-hindu-dharmika-peetham.webp" alt="Hindu Dharmika Peetham" title="Hindu Dharmika Peetham" class="client-logo-only" loading="lazy" width="447" height="447">
                 </div>
                 <div class="client-logo-item" title="Aura Organics Botanical Wellness" aria-hidden="true">
-                    <img src="assets/client-aura-organics.png" alt="Aura Organics Botanical Wellness" title="Aura Organics Botanical Wellness" class="client-logo-only" loading="lazy">
+                    <img src="assets/client-aura-organics.webp" alt="Aura Organics Botanical Wellness" title="Aura Organics Botanical Wellness" class="client-logo-only" loading="lazy" width="173" height="111">
                 </div>
             </div>
         </div>
@@ -231,81 +224,82 @@
                 <p class="section-desc" style="margin:0 auto 2.2rem; max-width:660px;">A continuous stream across our commercial films, enterprise web platforms, 3D luxury packaging, and original productions.</p>
             </div>
             
+            <div class="motion-bar"><button type="button" class="motion-toggle" data-motion-toggle>Pause animations</button></div>
             <div class="showcase-wall-viewport glass reveal" aria-label="Zai Labs Showcase Reel Wall">
                 <div class="showcase-wall-grid">
                     <!-- Column 1 (Scroll Down) -->
                     <div class="showcase-wall-column col-1">
                         <div class="showcase-wall-stream stream-down-1">
                             <a class="showcase-wall-card" href="project.html?s=commercial-videos">
-                                <img src="assets/neo-belva-thumb.jpg" alt="Neo Belva CDC AI Reel" loading="lazy">
+                                <img src="assets/wall/neo-belva-thumb.webp" alt="Neo Belva CDC AI Reel" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-cyan">9:16 AI Reel</span>
-                                    <h4>Neo Belva CDC</h4>
+                                    <h3>Neo Belva CDC</h3>
                                     <p>AI Character Kushi</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=abacus-campus">
-                                <img src="assets/abacus-campus-thumb.jpg" alt="Abacus Campus Mind Behind Numbers" loading="lazy">
+                                <img src="assets/wall/abacus-campus-thumb.webp" alt="Abacus Campus Mind Behind Numbers" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-cyan">9:16 Film</span>
-                                    <h4>Abacus Campus</h4>
+                                    <h3>Abacus Campus</h3>
                                     <p>Brain Gym Film</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?s=commercial-videos">
-                                <img src="assets/client-belva-foundation.jpg" alt="Belva Autism Support Foundation" loading="lazy">
+                                <img src="assets/wall/client-belva-foundation.webp" alt="Belva Autism Support Foundation" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-purple">Healthcare</span>
-                                    <h4>Belva Foundation</h4>
+                                    <h3>Belva Foundation</h3>
                                     <p>Autism Initiative</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?s=commercial-videos">
-                                <img src="assets/neo-belva-thumb.jpg" alt="AI Character Kushi" loading="lazy">
+                                <img src="assets/wall/neo-belva-thumb.webp" alt="AI Character Kushi" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-cyan">Neural IP</span>
-                                    <h4>Character Kushi</h4>
+                                    <h3>Character Kushi</h3>
                                     <p>LoRA Trained Model</p>
                                 </div>
                             </a>
                             <!-- Clones for infinite loop -->
                             <a class="showcase-wall-card" href="project.html?s=commercial-videos" aria-hidden="true" tabindex="-1">
-                                <img src="assets/neo-belva-thumb.jpg" alt="" loading="lazy">
+                                <img src="assets/wall/neo-belva-thumb.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-cyan">9:16 AI Reel</span>
-                                    <h4>Neo Belva CDC</h4>
+                                    <h3>Neo Belva CDC</h3>
                                     <p>AI Character Kushi</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=abacus-campus" aria-hidden="true" tabindex="-1">
-                                <img src="assets/abacus-campus-thumb.jpg" alt="" loading="lazy">
+                                <img src="assets/wall/abacus-campus-thumb.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-cyan">9:16 Film</span>
-                                    <h4>Abacus Campus</h4>
+                                    <h3>Abacus Campus</h3>
                                     <p>Brain Gym Film</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?s=commercial-videos" aria-hidden="true" tabindex="-1">
-                                <img src="assets/client-belva-foundation.jpg" alt="" loading="lazy">
+                                <img src="assets/wall/client-belva-foundation.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-purple">Healthcare</span>
-                                    <h4>Belva Foundation</h4>
+                                    <h3>Belva Foundation</h3>
                                     <p>Autism Initiative</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?s=commercial-videos" aria-hidden="true" tabindex="-1">
-                                <img src="assets/neo-belva-thumb.jpg" alt="" loading="lazy">
+                                <img src="assets/wall/neo-belva-thumb.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-cyan">Neural IP</span>
-                                    <h4>Character Kushi</h4>
+                                    <h3>Character Kushi</h3>
                                     <p>LoRA Trained Model</p>
                                 </div>
                             </a>
@@ -316,75 +310,75 @@
                     <div class="showcase-wall-column col-2">
                         <div class="showcase-wall-stream stream-up-1">
                             <a class="showcase-wall-card" href="project.html?p=vasudha-pharma">
-                                <img src="assets/vasudha-preview.jpg" alt="Vasudha Pharma Enterprise Portal" loading="lazy">
+                                <img src="assets/wall/vasudha-preview.webp" alt="Vasudha Pharma Enterprise Portal" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-sky">Enterprise Web</span>
-                                    <h4>Vasudha Pharma</h4>
+                                    <h3>Vasudha Pharma</h3>
                                     <p>Bilingual Portal</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=pranic-healing">
-                                <img src="assets/pranic-preview.jpg" alt="Pranic Healing Dynamic Platform" loading="lazy">
+                                <img src="assets/wall/pranic-preview.webp" alt="Pranic Healing Dynamic Platform" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-purple">Interactive Aura</span>
-                                    <h4>Pranic Healing</h4>
+                                    <h3>Pranic Healing</h3>
                                     <p>AP &amp; TG Headquarters</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=rashmi-katari">
-                                <img src="assets/rashmi-landscape.png" alt="Rashmi Katari Mindful Sanctuary" loading="lazy">
+                                <img src="assets/wall/rashmi-landscape.webp" alt="Rashmi Katari Mindful Sanctuary" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-green">Mindful Web</span>
-                                    <h4>Rashmi Katari</h4>
+                                    <h3>Rashmi Katari</h3>
                                     <p>Living Physics Web</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=vasudha-pharma">
-                                <img src="assets/vasudha-manufacturing.jpg" alt="Vasudha ESG & Governance Hub" loading="lazy">
+                                <img src="assets/wall/vasudha-manufacturing.webp" alt="Vasudha ESG & Governance Hub" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-sky">ESG &amp; Compliance</span>
-                                    <h4>Vasudha ESG Hub</h4>
+                                    <h3>Vasudha ESG Hub</h3>
                                     <p>Statutory Disclosures</p>
                                 </div>
                             </a>
                             <!-- Clones for infinite loop -->
                             <a class="showcase-wall-card" href="project.html?p=vasudha-pharma" aria-hidden="true" tabindex="-1">
-                                <img src="assets/vasudha-preview.jpg" alt="" loading="lazy">
+                                <img src="assets/wall/vasudha-preview.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-sky">Enterprise Web</span>
-                                    <h4>Vasudha Pharma</h4>
+                                    <h3>Vasudha Pharma</h3>
                                     <p>Bilingual Portal</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=pranic-healing" aria-hidden="true" tabindex="-1">
-                                <img src="assets/pranic-preview.jpg" alt="" loading="lazy">
+                                <img src="assets/wall/pranic-preview.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-purple">Interactive Aura</span>
-                                    <h4>Pranic Healing</h4>
+                                    <h3>Pranic Healing</h3>
                                     <p>AP &amp; TG Headquarters</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=rashmi-katari" aria-hidden="true" tabindex="-1">
-                                <img src="assets/rashmi-landscape.png" alt="" loading="lazy">
+                                <img src="assets/wall/rashmi-landscape.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-green">Mindful Web</span>
-                                    <h4>Rashmi Katari</h4>
+                                    <h3>Rashmi Katari</h3>
                                     <p>Living Physics Web</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=vasudha-pharma" aria-hidden="true" tabindex="-1">
-                                <img src="assets/vasudha-manufacturing.jpg" alt="" loading="lazy">
+                                <img src="assets/wall/vasudha-manufacturing.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-sky">ESG &amp; Compliance</span>
-                                    <h4>Vasudha ESG Hub</h4>
+                                    <h3>Vasudha ESG Hub</h3>
                                     <p>Statutory Disclosures</p>
                                 </div>
                             </a>
@@ -395,75 +389,75 @@
                     <div class="showcase-wall-column col-3">
                         <div class="showcase-wall-stream stream-down-2">
                             <a class="showcase-wall-card" href="project.html?p=aura-organics">
-                                <img src="assets/aura-campaign-poster.png" alt="Aura Organics Brand Suite" loading="lazy">
+                                <img src="assets/wall/aura-campaign-poster.webp" alt="Aura Organics Brand Suite" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-orange">Brand Suite</span>
-                                    <h4>Aura Organics</h4>
+                                    <h3>Aura Organics</h3>
                                     <p>5 SKUs Botanical</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=aura-organics">
-                                <img src="assets/aura-kesh.png" alt="Aura Kesh Hair Oil" loading="lazy">
+                                <img src="assets/wall/aura-kesh.webp" alt="Aura Kesh Hair Oil" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-orange">3D Packaging</span>
-                                    <h4>Aura Kesh</h4>
+                                    <h3>Aura Kesh</h3>
                                     <p>Hair Elixir Oil</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=aura-organics">
-                                <img src="assets/aura-kaya.png" alt="Aura Kaya Herbal Crème" loading="lazy">
+                                <img src="assets/wall/aura-kaya.webp" alt="Aura Kaya Herbal Crème" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-orange">Packaging Render</span>
-                                    <h4>Aura Kaya</h4>
+                                    <h3>Aura Kaya</h3>
                                     <p>Herbal Body Crème</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="projects.html">
-                                <img src="assets/client-godavari-ghee.jpg" alt="Godavari Ghee Heritage Packaging" loading="lazy">
+                                <img src="assets/wall/client-godavari-ghee.webp" alt="Godavari Ghee Heritage Packaging" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-green">FMCG Brand</span>
-                                    <h4>Godavari Ghee</h4>
+                                    <h3>Godavari Ghee</h3>
                                     <p>Heritage Packaging</p>
                                 </div>
                             </a>
                             <!-- Clones for infinite loop -->
                             <a class="showcase-wall-card" href="project.html?p=aura-organics" aria-hidden="true" tabindex="-1">
-                                <img src="assets/aura-campaign-poster.png" alt="" loading="lazy">
+                                <img src="assets/wall/aura-campaign-poster.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-orange">Brand Suite</span>
-                                    <h4>Aura Organics</h4>
+                                    <h3>Aura Organics</h3>
                                     <p>5 SKUs Botanical</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=aura-organics" aria-hidden="true" tabindex="-1">
-                                <img src="assets/aura-kesh.png" alt="" loading="lazy">
+                                <img src="assets/wall/aura-kesh.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-orange">3D Packaging</span>
-                                    <h4>Aura Kesh</h4>
+                                    <h3>Aura Kesh</h3>
                                     <p>Hair Elixir Oil</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=aura-organics" aria-hidden="true" tabindex="-1">
-                                <img src="assets/aura-kaya.png" alt="" loading="lazy">
+                                <img src="assets/wall/aura-kaya.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-orange">Packaging Render</span>
-                                    <h4>Aura Kaya</h4>
+                                    <h3>Aura Kaya</h3>
                                     <p>Herbal Body Crème</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="projects.html" aria-hidden="true" tabindex="-1">
-                                <img src="assets/client-godavari-ghee.jpg" alt="" loading="lazy">
+                                <img src="assets/wall/client-godavari-ghee.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-green">FMCG Brand</span>
-                                    <h4>Godavari Ghee</h4>
+                                    <h3>Godavari Ghee</h3>
                                     <p>Heritage Packaging</p>
                                 </div>
                             </a>
@@ -474,75 +468,75 @@
                     <div class="showcase-wall-column col-4">
                         <div class="showcase-wall-stream stream-up-2">
                             <a class="showcase-wall-card" href="project.html?p=door-1147">
-                                <img src="assets/door-1147-thumb.jpg" alt="The Door at 11:47 AI Micro-Drama" loading="lazy">
+                                <img src="assets/wall/door-1147-thumb.webp" alt="The Door at 11:47 AI Micro-Drama" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-orange">AI Micro-Drama</span>
-                                    <h4>The Door at 11:47</h4>
+                                    <h3>The Door at 11:47</h3>
                                     <p>Lavanya Productions</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?s=commercial-videos">
-                                <img src="assets/chardham-thumb.jpg" alt="Char Dham Yatra TV Commercial" loading="lazy">
+                                <img src="assets/wall/chardham-thumb.webp" alt="Char Dham Yatra TV Commercial" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-sky">TV Commercial</span>
-                                    <h4>Char Dham Yatra</h4>
+                                    <h3>Char Dham Yatra</h3>
                                     <p>Hindu Dharmika Peetham</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?s=commercial-videos">
-                                <img src="assets/client-hindu-dharmika-peetham.png" alt="Hindu Dharmika Peetham Media" loading="lazy">
+                                <img src="assets/wall/client-hindu-dharmika-peetham.webp" alt="Hindu Dharmika Peetham Media" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-purple">Cultural Media</span>
-                                    <h4>Dharmika Peetham</h4>
+                                    <h3>Dharmika Peetham</h3>
                                     <p>Vedic Media Channels</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?s=commercial-videos">
-                                <img src="assets/whiteboard-thumb.jpg" alt="Hand-Drawn Whiteboard Animation" loading="lazy">
+                                <img src="assets/wall/whiteboard-thumb.webp" alt="Hand-Drawn Whiteboard Animation" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-cyan">Pencil Art</span>
-                                    <h4>Whiteboard Odyssey</h4>
+                                    <h3>Whiteboard Odyssey</h3>
                                     <p>Neural Narratives</p>
                                 </div>
                             </a>
                             <!-- Clones for infinite loop -->
                             <a class="showcase-wall-card" href="project.html?p=door-1147" aria-hidden="true" tabindex="-1">
-                                <img src="assets/door-1147-thumb.jpg" alt="" loading="lazy">
+                                <img src="assets/wall/door-1147-thumb.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-orange">AI Micro-Drama</span>
-                                    <h4>The Door at 11:47</h4>
+                                    <h3>The Door at 11:47</h3>
                                     <p>Lavanya Productions</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?s=commercial-videos" aria-hidden="true" tabindex="-1">
-                                <img src="assets/chardham-thumb.jpg" alt="" loading="lazy">
+                                <img src="assets/wall/chardham-thumb.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-sky">TV Commercial</span>
-                                    <h4>Char Dham Yatra</h4>
+                                    <h3>Char Dham Yatra</h3>
                                     <p>Hindu Dharmika Peetham</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?s=commercial-videos" aria-hidden="true" tabindex="-1">
-                                <img src="assets/client-hindu-dharmika-peetham.png" alt="" loading="lazy">
+                                <img src="assets/wall/client-hindu-dharmika-peetham.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-purple">Cultural Media</span>
-                                    <h4>Dharmika Peetham</h4>
+                                    <h3>Dharmika Peetham</h3>
                                     <p>Vedic Media Channels</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?s=commercial-videos" aria-hidden="true" tabindex="-1">
-                                <img src="assets/whiteboard-thumb.jpg" alt="" loading="lazy">
+                                <img src="assets/wall/whiteboard-thumb.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-cyan">Pencil Art</span>
-                                    <h4>Whiteboard Odyssey</h4>
+                                    <h3>Whiteboard Odyssey</h3>
                                     <p>Neural Narratives</p>
                                 </div>
                             </a>
@@ -553,75 +547,75 @@
                     <div class="showcase-wall-column col-5">
                         <div class="showcase-wall-stream stream-down-3">
                             <a class="showcase-wall-card" href="project.html?p=vasudha-pharma">
-                                <img src="assets/vasudha-cleanroom.jpg" alt="Vasudha Cleanroom Architecture" loading="lazy">
+                                <img src="assets/wall/vasudha-cleanroom.webp" alt="Vasudha Cleanroom Architecture" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-sky">Cleanroom 4K</span>
-                                    <h4>Vasudha Cleanroom</h4>
+                                    <h3>Vasudha Cleanroom</h3>
                                     <p>Pharma Architecture</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=vasudha-pharma">
-                                <img src="assets/vasudha-manufacturing.jpg" alt="Chemical Reactor Manufacturing" loading="lazy">
+                                <img src="assets/wall/vasudha-manufacturing.webp" alt="Chemical Reactor Manufacturing" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-sky">Pharma Plants</span>
-                                    <h4>API Reactor Units</h4>
+                                    <h3>API Reactor Units</h3>
                                     <p>5+ Manufacturing Units</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=aura-organics">
-                                <img src="assets/aura-nila-shoot-1.png" alt="Aura Nila Restorative Oil" loading="lazy">
+                                <img src="assets/wall/aura-nila-shoot-1.webp" alt="Aura Nila Restorative Oil" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-orange">Editorial Shoot</span>
-                                    <h4>Aura Nila Shoot</h4>
+                                    <h3>Aura Nila Shoot</h3>
                                     <p>Restorative Face Oil</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=aura-organics">
-                                <img src="assets/aura-vana.png" alt="Aura Vana Botanical Mist" loading="lazy">
+                                <img src="assets/wall/aura-vana.webp" alt="Aura Vana Botanical Mist" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-green">Fragrance Mist</span>
-                                    <h4>Aura Vana</h4>
+                                    <h3>Aura Vana</h3>
                                     <p>Forest Bathing Mist</p>
                                 </div>
                             </a>
                             <!-- Clones for infinite loop -->
                             <a class="showcase-wall-card" href="project.html?p=vasudha-pharma" aria-hidden="true" tabindex="-1">
-                                <img src="assets/vasudha-cleanroom.jpg" alt="" loading="lazy">
+                                <img src="assets/wall/vasudha-cleanroom.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-sky">Cleanroom 4K</span>
-                                    <h4>Vasudha Cleanroom</h4>
+                                    <h3>Vasudha Cleanroom</h3>
                                     <p>Pharma Architecture</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=vasudha-pharma" aria-hidden="true" tabindex="-1">
-                                <img src="assets/vasudha-manufacturing.jpg" alt="" loading="lazy">
+                                <img src="assets/wall/vasudha-manufacturing.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-sky">Pharma Plants</span>
-                                    <h4>API Reactor Units</h4>
+                                    <h3>API Reactor Units</h3>
                                     <p>5+ Manufacturing Units</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=aura-organics" aria-hidden="true" tabindex="-1">
-                                <img src="assets/aura-nila-shoot-1.png" alt="" loading="lazy">
+                                <img src="assets/wall/aura-nila-shoot-1.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-orange">Editorial Shoot</span>
-                                    <h4>Aura Nila Shoot</h4>
+                                    <h3>Aura Nila Shoot</h3>
                                     <p>Restorative Face Oil</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=aura-organics" aria-hidden="true" tabindex="-1">
-                                <img src="assets/aura-vana.png" alt="" loading="lazy">
+                                <img src="assets/wall/aura-vana.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-green">Fragrance Mist</span>
-                                    <h4>Aura Vana</h4>
+                                    <h3>Aura Vana</h3>
                                     <p>Forest Bathing Mist</p>
                                 </div>
                             </a>
@@ -632,75 +626,75 @@
                     <div class="showcase-wall-column col-6">
                         <div class="showcase-wall-stream stream-up-3">
                             <a class="showcase-wall-card" href="services.html">
-                                <img src="assets/digital-marketing-preview.jpg" alt="Performance Marketing & Meta Ad Funnels" loading="lazy">
+                                <img src="assets/wall/digital-marketing-preview.webp" alt="Performance Marketing & Meta Ad Funnels" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-cyan">Meta Funnels</span>
-                                    <h4>Performance Ads</h4>
+                                    <h3>Performance Ads</h3>
                                     <p>Multi-Platform ROI</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=aura-organics">
-                                <img src="assets/aura-amara.png" alt="Aura Amara Radiance Serum" loading="lazy">
+                                <img src="assets/wall/aura-amara.webp" alt="Aura Amara Radiance Serum" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-orange">Luxury Serum</span>
-                                    <h4>Aura Amara</h4>
+                                    <h3>Aura Amara</h3>
                                     <p>Radiance Facial Elixir</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=rashmi-katari">
-                                <img src="assets/rashmi-portrait.png" alt="Dr. Rashmi Katari Mindful Healing" loading="lazy">
+                                <img src="assets/wall/rashmi-portrait.webp" alt="Dr. Rashmi Katari Mindful Healing" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-green">Holistic Health</span>
-                                    <h4>Dr. Rashmi Katari</h4>
+                                    <h3>Dr. Rashmi Katari</h3>
                                     <p>Five Elements Therapy</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=pranic-healing">
-                                <img src="assets/pranic-founder.jpg" alt="Master Choa Kok Sui Lineage" loading="lazy">
+                                <img src="assets/wall/pranic-founder.webp" alt="Master Choa Kok Sui Lineage" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-purple">Spiritual Master</span>
-                                    <h4>Choa Kok Sui</h4>
+                                    <h3>Choa Kok Sui</h3>
                                     <p>World Pranic Lineage</p>
                                 </div>
                             </a>
                             <!-- Clones for infinite loop -->
                             <a class="showcase-wall-card" href="services.html" aria-hidden="true" tabindex="-1">
-                                <img src="assets/digital-marketing-preview.jpg" alt="" loading="lazy">
+                                <img src="assets/wall/digital-marketing-preview.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-cyan">Meta Funnels</span>
-                                    <h4>Performance Ads</h4>
+                                    <h3>Performance Ads</h3>
                                     <p>Multi-Platform ROI</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=aura-organics" aria-hidden="true" tabindex="-1">
-                                <img src="assets/aura-amara.png" alt="" loading="lazy">
+                                <img src="assets/wall/aura-amara.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-orange">Luxury Serum</span>
-                                    <h4>Aura Amara</h4>
+                                    <h3>Aura Amara</h3>
                                     <p>Radiance Facial Elixir</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=rashmi-katari" aria-hidden="true" tabindex="-1">
-                                <img src="assets/rashmi-portrait.png" alt="" loading="lazy">
+                                <img src="assets/wall/rashmi-portrait.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-green">Holistic Health</span>
-                                    <h4>Dr. Rashmi Katari</h4>
+                                    <h3>Dr. Rashmi Katari</h3>
                                     <p>Five Elements Therapy</p>
                                 </div>
                             </a>
                             <a class="showcase-wall-card" href="project.html?p=pranic-healing" aria-hidden="true" tabindex="-1">
-                                <img src="assets/pranic-founder.jpg" alt="" loading="lazy">
+                                <img src="assets/wall/pranic-founder.webp" alt="" loading="lazy" width="400" height="578">
                                 <div class="showcase-wall-card-scrim"></div>
                                 <div class="showcase-wall-card-meta">
                                     <span class="showcase-wall-badge is-purple">Spiritual Master</span>
-                                    <h4>Choa Kok Sui</h4>
+                                    <h3>Choa Kok Sui</h3>
                                     <p>World Pranic Lineage</p>
                                 </div>
                             </a>
@@ -745,7 +739,7 @@
                     </div>
                     <div class="channel-avatar-wrapper">
                         <div class="channel-avatar-ring" aria-hidden="true"></div>
-                        <img src="assets/channel-zai-labs.jpg" alt="Zai Labs Official Channel Logo" class="channel-avatar-img" loading="lazy">
+                        <img src="assets/channel-zai-labs.webp" alt="Zai Labs Official Channel Logo" class="channel-avatar-img" loading="lazy" width="720" height="720">
                     </div>
                     <div class="channel-card-body">
                         <h3 class="channel-card-title">Zai Labs Media</h3>
@@ -769,7 +763,7 @@
                     </div>
                     <div class="channel-avatar-wrapper">
                         <div class="channel-avatar-ring" aria-hidden="true"></div>
-                        <img src="assets/channel-zai-news.png" alt="Zai.news Channel Logo" class="channel-avatar-img" loading="lazy">
+                        <img src="assets/channel-zai-news.webp" alt="Zai.news Channel Logo" class="channel-avatar-img" loading="lazy" width="720" height="720">
                     </div>
                     <div class="channel-card-body">
                         <h3 class="channel-card-title">Zai.news</h3>
@@ -793,7 +787,7 @@
                     </div>
                     <div class="channel-avatar-wrapper">
                         <div class="channel-avatar-ring" aria-hidden="true"></div>
-                        <img src="assets/channel-zai-info.jpg" alt="Zai Info Channel Logo" class="channel-avatar-img" loading="lazy">
+                        <img src="assets/channel-zai-info.webp" alt="Zai Info Channel Logo" class="channel-avatar-img" loading="lazy" width="720" height="720">
                     </div>
                     <div class="channel-card-body">
                         <h3 class="channel-card-title">Zai Info</h3>
@@ -817,7 +811,7 @@
                     </div>
                     <div class="channel-avatar-wrapper">
                         <div class="channel-avatar-ring" aria-hidden="true"></div>
-                        <img src="assets/channel-kikoo-entertainments.jpg" alt="Kikoo Entertainments Channel Logo" class="channel-avatar-img" loading="lazy">
+                        <img src="assets/channel-kikoo-entertainments.webp" alt="Kikoo Entertainments Channel Logo" class="channel-avatar-img" loading="lazy" width="720" height="720">
                     </div>
                     <div class="channel-card-body">
                         <h3 class="channel-card-title">Kikoo Entertainments</h3>
@@ -841,7 +835,7 @@
                     </div>
                     <div class="channel-avatar-wrapper">
                         <div class="channel-avatar-ring" aria-hidden="true"></div>
-                        <img src="assets/channel-pandu-babuu.jpg" alt="Pandu Babuu Channel Logo" class="channel-avatar-img" loading="lazy">
+                        <img src="assets/channel-pandu-babuu.webp" alt="Pandu Babuu Channel Logo" class="channel-avatar-img" loading="lazy" width="720" height="720">
                     </div>
                     <div class="channel-card-body">
                         <h3 class="channel-card-title">Pandu Babuu</h3>
@@ -865,7 +859,7 @@
                     </div>
                     <div class="channel-avatar-wrapper">
                         <div class="channel-avatar-ring" aria-hidden="true"></div>
-                        <img src="assets/channel-telugu-kathalu.jpg" alt="Telugu Kathalu Channel Logo" class="channel-avatar-img" loading="lazy">
+                        <img src="assets/channel-telugu-kathalu.webp" alt="Telugu Kathalu Channel Logo" class="channel-avatar-img" loading="lazy" width="720" height="720">
                     </div>
                     <div class="channel-card-body">
                         <h3 class="channel-card-title">Telugu Kathalu</h3>
@@ -889,7 +883,7 @@
                     </div>
                     <div class="channel-avatar-wrapper">
                         <div class="channel-avatar-ring" aria-hidden="true"></div>
-                        <img src="assets/channel-zai-kathalu.jpg" alt="zAI_Kathalu Channel Logo" class="channel-avatar-img" loading="lazy">
+                        <img src="assets/channel-zai-kathalu.webp" alt="zAI_Kathalu Channel Logo" class="channel-avatar-img" loading="lazy" width="720" height="720">
                     </div>
                     <div class="channel-card-body">
                         <h3 class="channel-card-title">zAI_Kathalu</h3>
@@ -913,7 +907,7 @@
                     </div>
                     <div class="channel-avatar-wrapper">
                         <div class="channel-avatar-ring" aria-hidden="true"></div>
-                        <img src="assets/channel-speed-post.jpg" alt="Speed Post Channel Logo" class="channel-avatar-img" loading="lazy">
+                        <img src="assets/channel-speed-post.webp" alt="Speed Post Channel Logo" class="channel-avatar-img" loading="lazy" width="720" height="720">
                     </div>
                     <div class="channel-card-body">
                         <h3 class="channel-card-title">Speed Post</h3>
@@ -949,7 +943,7 @@
                 </div>
                 <!-- <div class="founder-card glass reveal">
                   <div class="founder-top">
-                    <img src="assets/founder.png" alt="Kishore Varma Rudhraraju" class="founder-avatar" width="80" height="80">
+                    <img src="assets/founder.webp" alt="Kishore Varma Rudhraraju" class="founder-avatar" width="80" height="80">
                     <div>
                       <h3>Kishore Varma Rudhraraju</h3>
                       <span class="role">Founder &amp; Managing Director</span>
@@ -995,12 +989,14 @@
         </div>
     </section>
 
+  </main>
+
     <footer class="footer">
       <div class="container">
         <div class="footer-top">
           <div class="footer-col footer-brand">
             <a href="index.html" class="logo">
-              <img src="assets/logo.png" alt="Zai Labs" class="logo-mark" width="42" height="42">
+              <img src="assets/logo.webp" alt="Zai Labs" class="logo-mark" width="42" height="42">
               <span class="logo-text">ZAI&nbsp;LABS</span>
             </a>
             <p>Innovating Tomorrow</p>
@@ -1063,6 +1059,7 @@
         </div>
         <div class="footer-bottom">
           <p>© 2026 Zai Labs Private Limited · Hyderabad, India · All rights reserved.</p>
+        <p><a href="privacy.html">Privacy policy</a></p>
         </div>
       </div>
     </footer>
@@ -1073,10 +1070,10 @@
         <span class="wa-tip">Chat on WhatsApp</span>
     </a>
 
-    <div class="video-lightbox" id="videoLightbox" hidden>
+    <div class="video-lightbox" id="videoLightbox" role="dialog" aria-modal="true" aria-label="Media viewer" hidden>
         <div class="vl-frame">
             <div class="vl-bar">
-                <button class="vl-close" type="button" aria-label="Close video"><span>Close</span></button>
+                <button class="vl-close" type="button" aria-label="Close"><span>Close</span></button>
             </div>
             <div class="vl-inner">
                 <div id="videoLightboxInner"></div>
@@ -1092,7 +1089,7 @@
       "name": "Zai Labs Private Limited",
       "url": "https://zailabs.co.in/",
       "logo": "https://zailabs.co.in/assets/logo.png",
-      "image": "https://zailabs.co.in/assets/og-image.png",
+      "image": "https://zailabs.co.in/assets/og-image.jpg",
       "description": "Technology and creative solutions company — AI films, software development, branding, digital platforms and digital marketing.",
       "email": "zailabsmedia@gmail.com",
       "telephone": "+917895367999",
@@ -1111,7 +1108,7 @@
       ]
     }
     </script>
-    <script src="js/main.js?v=20261226"></script>
-    <script src="js/work.js?v=20261226"></script>
+    <script src="js/main.js?v=20261227"></script>
+    <script src="js/work.js?v=20261227"></script>
 </body>
 </html>

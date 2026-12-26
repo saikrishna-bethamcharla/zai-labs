@@ -57,7 +57,7 @@ var VASUDHA_CASE = {
       desc: 'Integrated compliance center with instant PDF access to secretarial audit reports, vigil whistleblowing mechanisms, and official ESG publications.'
     }
   ],
-  hero: { img: 'assets/vasudha-preview.jpg', caption: 'Vasudha Pharma — Enterprise Corporate Flagship Portal' },
+  hero: { img: 'assets/vasudha-preview.webp', caption: 'Vasudha Pharma — Enterprise Corporate Flagship Portal' },
   link: 'https://saikrishna-bethamcharla.github.io/vasudhapharma-green/',
   linkText: 'Visit Live Website',
   hidePrimaryBtn: true,
@@ -108,7 +108,7 @@ var PRANIC_CASE = {
       desc: 'Digital library showcasing Grand Master Choa Kok Sui’s sacred literature and meditation audio discs with direct chapter order inquiries.'
     }
   ],
-  hero: { img: 'assets/pranic-preview.jpg', caption: 'Pranic Healing — Sacred Energy Mandala & Portal Visuals' },
+  hero: { img: 'assets/pranic-preview.webp', caption: 'Pranic Healing — Sacred Energy Mandala & Portal Visuals' },
   link: 'https://www.pranichealingaptelangana.com/',
   linkText: 'Visit Official Website',
   hidePrimaryBtn: true,
@@ -159,7 +159,7 @@ var RASHMI_CASE = {
       desc: 'Dedicated foundation portal supporting the natural food forest, sacred sanctuary land, and monthly Ashtami free food service (Annadhanam).'
     }
   ],
-  hero: { img: 'assets/rashmi-landscape.png', caption: 'Virupaksha Niramayata — Ambient Sanctuary & Sacred Landscape' },
+  hero: { img: 'assets/rashmi-landscape.webp', caption: 'Virupaksha Niramayata — Ambient Sanctuary & Sacred Landscape' },
   link: 'https://virupakshawellness.com/',
   linkText: 'Visit Live Website',
   hidePrimaryBtn: true,
@@ -176,32 +176,32 @@ var AURA_CASE = {
   channels: 'Logo · Brand identity · Product packaging',
   summary: '"Nature, refined." A botanical wellness line built to sit beside premium international skincare while keeping a subtle Indian identity — deep green and gold on warm ivory, a lotus mark, and a five-product range named in Sanskrit-rooted words.',
   moreLabel: 'View the full identity & packaging suite',
-  hero: { img: 'assets/aura-campaign-poster.png', caption: 'Aura Organics — Botanical Luxury Brand Suite' },
+  hero: { img: 'assets/aura-campaign-poster.webp', caption: 'Aura Organics — Botanical Luxury Brand Suite' },
   groups: [
     {
       title: 'Product packaging',
       note: 'Five products, one shelf language',
       items: [
-        { img: 'assets/aura-kaya.png', caption: 'Kaya — Turmeric + Saffron Face Serum' },
-        { img: 'assets/aura-nila.png', caption: 'Nila — Blue Lotus + Rose Facial Oil' },
-        { img: 'assets/aura-amara.png', caption: 'Amara — Sandalwood + Vetiver Body Oil' },
-        { img: 'assets/aura-vana.png', caption: 'Vana — Neem + Green Tea Body Wash' },
-        { img: 'assets/aura-kesh.png', caption: 'Kesh — Amla + Bhringraj Hair Oil' }
+        { img: 'assets/aura-kaya.webp', caption: 'Kaya — Turmeric + Saffron Face Serum' },
+        { img: 'assets/aura-nila.webp', caption: 'Nila — Blue Lotus + Rose Facial Oil' },
+        { img: 'assets/aura-amara.webp', caption: 'Amara — Sandalwood + Vetiver Body Oil' },
+        { img: 'assets/aura-vana.webp', caption: 'Vana — Neem + Green Tea Body Wash' },
+        { img: 'assets/aura-kesh.webp', caption: 'Kesh — Amla + Bhringraj Hair Oil' }
       ]
     },
     {
       title: 'Campaign',
       note: '"The Art of Botanical Refinement"',
       items: [
-        { img: 'assets/aura-campaign-poster.png', caption: 'Campaign poster' }
+        { img: 'assets/aura-campaign-poster.webp', caption: 'Campaign poster' }
       ]
     },
     {
       title: 'Product photography',
       note: 'Studio shots for retail and social',
       items: [
-        { img: 'assets/aura-nila-shoot-1.png', caption: 'Nila — product photoshoot' },
-        { img: 'assets/aura-nila-shoot-2.png', caption: 'Nila — product photoshoot' }
+        { img: 'assets/aura-nila-shoot-1.webp', caption: 'Nila — product photoshoot' },
+        { img: 'assets/aura-nila-shoot-2.webp', caption: 'Nila — product photoshoot' }
       ]
     }
   ]
@@ -211,7 +211,8 @@ var MARKETING_CASE = {
   client: 'Regional Entertainment & Media Network',
   badge: 'Performance & Paid Growth Campaign',
   theme: 'sky',
-  displayUrl: 'growth.zailabs.co.in/performance',
+  isSite: false,   // a campaign, not a website: no address bar link or LIVE label
+  displayUrl: 'Campaign report',
   tags: [
     'Performance Marketing',
     'Meta Ads (Instagram & FB)',
@@ -259,7 +260,7 @@ var MARKETING_CASE = {
     }
   ],
   hero: {
-    img: 'assets/digital-marketing-preview.jpg',
+    img: 'assets/digital-marketing-preview.webp',
     caption: 'Performance Marketing Intelligence — Funnel Velocity & Channel Attribution'
   },
   metrics: [
@@ -457,7 +458,7 @@ var ZL_PROJECTS = {
         desc: 'Dev receives a mysterious bronze device engraved with ancient symbols. It scans him. It shows him a battlefield — an older, battle-worn version of himself. Then Mira arrives, rain-soaked and knowing. Six black-armored figures appear in the corridor. A golden portal opens. Two moons rise over a burning world. "But I remember you." The story has already begun.',
         meta: 'AI Micro-Drama Trailer · Lavanya Productions · A Micro-Drama Original',
         video: 'https://youtu.be/r9kHcvYWZ4c',
-        thumb: 'assets/door-1147-thumb.jpg',
+        thumb: 'assets/door-1147-thumb.webp',
         vert: false
       }
     ]
@@ -515,6 +516,11 @@ var ZL_SERVICES = {
 };
 
 (function () {
+  // Look up by own key only, so ?p=constructor is "not found" and not a broken page
+  function pick(map, key) {
+    return key && Object.prototype.hasOwnProperty.call(map, key) ? map[key] : null;
+  }
+
   function ytId(u) {
     var m = String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
     return m ? m[1] : (/^[\w-]{11}$/.test(u) ? u : '');
@@ -537,7 +543,7 @@ var ZL_SERVICES = {
   function embedSrc(u) {
     var raw = String(u || '').trim();
     var y = ytId(raw);
-    if (y) return { tag: 'iframe', src: 'https://www.youtube.com/embed/' + y + '?autoplay=1&rel=0&playsinline=1' };
+    if (y) return { tag: 'iframe', src: 'https://www.youtube-nocookie.com/embed/' + y + '?autoplay=1&rel=0&playsinline=1' };
     if (/\.mp4($|\?)/i.test(raw) && /^https?:\/\//i.test(raw)) return { tag: 'video', src: raw };
     if (/vimeo\.com\/(\d+)/.test(raw)) return { tag: 'iframe', src: 'https://player.vimeo.com/video/' + raw.match(/vimeo\.com\/(\d+)/)[1] + '?autoplay=1' };
     if (/^https:\/\//i.test(raw)) {
@@ -564,17 +570,28 @@ var ZL_SERVICES = {
   /* ---------- player overlay ---------- */
   var box, frame, inner, cap, last;
 
+  // While the player is open, everything behind it is out of reach
+  var held = [];
+  function show(title) {
+    box.setAttribute('aria-label', title || 'Media viewer');
+    box.hidden = false;
+    document.body.style.overflow = 'hidden';
+    held = Array.prototype.filter.call(document.body.children, function (el) {
+      return el !== box && !el.inert && el.tagName !== 'SCRIPT';
+    });
+    held.forEach(function (el) { el.inert = true; });
+    box.querySelector('.vl-close').focus();
+  }
+
   function openSrc(url, title, vert) {
     if (!box) return;
     var e = embedSrc(url);
     inner.innerHTML = e.tag === 'video'
       ? '<video src="' + esc(e.src) + '" controls autoplay playsinline></video>'
-      : '<iframe src="' + esc(e.src) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+      : '<iframe src="' + esc(e.src) + '" title="' + esc(title || 'Video player') + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
     if (cap) cap.textContent = title || '';
     frame.classList.toggle('is-vert', !!vert);
-    box.hidden = false;
-    document.body.style.overflow = 'hidden';
-    box.querySelector('.vl-close').focus();
+    show(title);
   }
 
   function openImg(src, title) {
@@ -583,9 +600,7 @@ var ZL_SERVICES = {
     if (cap) cap.textContent = title || '';
     frame.classList.remove('is-vert');
     frame.classList.add('is-img');
-    box.hidden = false;
-    document.body.style.overflow = 'hidden';
-    box.querySelector('.vl-close').focus();
+    show(title);
   }
 
   function close() {
@@ -594,6 +609,8 @@ var ZL_SERVICES = {
     inner.innerHTML = '';
     box.hidden = true;
     document.body.style.overflow = '';
+    held.forEach(function (el) { el.inert = false; });
+    held = [];
     if (last) last.focus();
   }
 
@@ -627,9 +644,9 @@ var ZL_SERVICES = {
 
     var q = new URLSearchParams(location.search);
     var key = q.get('p');
-    var proj = ZL_PROJECTS[key];
+    var proj = pick(ZL_PROJECTS, key);
 
-    var svc = ZL_SERVICES[q.get('s')];
+    var svc = pick(ZL_SERVICES, q.get('s'));
     if (svc) {
       var back = document.getElementById('pdBack');
       if (back) {
@@ -736,22 +753,21 @@ var ZL_SERVICES = {
           + (k.hero ? '<div class="pd-browser-mockup">'
               + '<div class="pd-browser-bar">'
               + '<div class="pd-browser-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>'
-              + (k.link
+              + (k.link && k.isSite !== false
                   ? '<a class="pd-browser-url is-link" href="' + esc(safeUrl(k.link)) + '" target="_blank" rel="noopener" title="Open official website: ' + esc(k.displayUrl || '') + '">'
                     + '<svg class="lock-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>'
-                    + '<span>' + esc(k.displayUrl || 'https://live-website.com') + '</span>'
+                    + '<span>' + esc(k.displayUrl || k.link) + '</span>'
                     + '<svg class="ext-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>'
                     + '</a>'
                   : '<div class="pd-browser-url">'
-                    + '<svg class="lock-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>'
-                    + '<span>' + esc(k.displayUrl || 'https://live-website.com') + '</span>'
+                    + '<span>' + esc(k.displayUrl || k.client) + '</span>'
                     + '</div>')
-              + '<div class="pd-browser-status"><span class="pd-status-dot"></span><span>LIVE</span></div>'
+              + (k.isSite === false ? '' : '<div class="pd-browser-status"><span class="pd-status-dot"></span><span>LIVE</span></div>')
               + '</div>'
               + '<div class="pd-browser-viewport">'
               + '<img src="' + esc(k.hero.img) + '" alt="' + esc(k.hero.caption || k.client) + '" class="pd-browser-img" loading="lazy">'
               + '<div class="pd-browser-overlay">'
-              + (k.link ? '<a class="pd-browser-zoom-btn" href="' + esc(k.link) + '" target="_blank" rel="noopener"><span>Visit Official Website</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg></a>' : '<span class="pd-browser-zoom-btn">View Preview</span>')
+              + (k.link && k.isSite !== false ? '<a class="pd-browser-zoom-btn" href="' + esc(k.link) + '" target="_blank" rel="noopener"><span>Visit Official Website</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg></a>' : '<span class="pd-browser-zoom-btn">View Preview</span>')
               + '</div>'
               + '</div>'
               + '</div>' : '')
@@ -831,10 +847,10 @@ var ZL_SERVICES = {
       return '<article class="pd-film reveal' + (f.vert ? ' is-vert' : '') + (ready ? '' : ' is-pending') + '">'
         + (ready
             ? '<button class="pd-media" data-film="' + i + '" type="button" aria-label="Play ' + esc(f.title) + '">'
-              + (p ? '<img src="' + esc(p) + '" alt="" loading="lazy"' + (f.fb ? ' onerror="this.onerror=null;this.src=\'' + esc(f.fb) + '\'"' : '') + '>' : '')
+              + (p ? '<img src="' + esc(p) + '" alt="" loading="lazy"' + (f.fb ? ' data-fallback="' + esc(f.fb) + '"' : '') + '>' : '')
               + '<span class="pd-play" aria-hidden="true"></span></button>'
             : '<div class="pd-media">'
-              + (p ? '<img src="' + esc(p) + '" alt="" loading="lazy"' + (f.fb ? ' onerror="this.onerror=null;this.src=\'' + esc(f.fb) + '\'"' : '') + '>' : '')
+              + (p ? '<img src="' + esc(p) + '" alt="" loading="lazy"' + (f.fb ? ' data-fallback="' + esc(f.fb) + '"' : '') + '>' : '')
               + '</div>')
         + '<div class="pd-text">'
         + (f.meta ? '<span class="pd-meta">' + esc(f.meta) + '</span>' : '')
@@ -853,6 +869,15 @@ var ZL_SERVICES = {
             : '<span class="pd-soon">Uploading soon</span>')
         + '</div></article>';
     }).join('');
+
+    wrap.querySelectorAll('img[data-fallback]').forEach(function (img) {
+      function swap() {
+        img.removeEventListener('error', swap);
+        img.src = img.getAttribute('data-fallback');
+      }
+      img.addEventListener('error', swap);
+      if (img.complete && !img.naturalWidth) swap();
+    });
 
     wrap.querySelectorAll('[data-film]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -893,7 +918,7 @@ var ZL_SERVICES = {
       var vis = card.querySelector('.project-visual');
       if (!link || !vis) return;
       var m = link.getAttribute('href').match(/[?&]p=([\w-]+)/);
-      var proj = m && ZL_PROJECTS[m[1]];
+      var proj = m && pick(ZL_PROJECTS, m[1]);
       if (!proj) return;
 
       var images = [];
@@ -932,7 +957,9 @@ var ZL_SERVICES = {
 
       if (tiles.length < 2) return;
       var at = 0;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       setInterval(function () {
+        if (document.documentElement.classList.contains('motion-paused')) return;
         tiles[at].classList.remove('is-on');
         at = (at + 1) % tiles.length;
         tiles[at].classList.add('is-on');

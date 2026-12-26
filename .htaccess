@@ -10,7 +10,7 @@ DirectoryIndex index.html
 ServerSignature Off
 
 # ---- Block access to hidden files, backups, archives and sensitive files ----
-<FilesMatch "(^\.|\.(bak|config|sql|ini|log|sh|inc|swp|dist|env|zip|tar|gz)|(READ-ME-FIRST|README)\.txt)$">
+<FilesMatch "^\.|\.(bak|config|sql|ini|log|sh|gs|inc|swp|dist|env|zip|tar|gz)$|^(READ-ME-FIRST|README)\.txt$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>
@@ -27,7 +27,7 @@ ServerSignature Off
   RewriteRule ^404\.(php|html)$ - [L]
 
   # Block access to private internal folders and sensitive files
-  RewriteRule ^(_admin_portal|\.git|READ-ME-FIRST\.txt|README\.txt|.*\.zip$) - [F,L]
+  RewriteRule ^(_admin_portal|\.git|apps-script|READ-ME-FIRST\.txt|README\.txt|footer\.html$|js/projects\.js$|.*\.zip$) - [F,L]
 
   # 1. Force HTTPS
   RewriteCond %{HTTPS} !=on
@@ -74,5 +74,10 @@ ServerSignature Off
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  # Only these hosts may load code, frames or receive data. If a new embed,
+  # font or tracker is blocked, add its host to the matching list here.
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://iframe.mediadelivery.net; upgrade-insecure-requests"
+  Header always unset X-Powered-By
+  Header unset X-Powered-By
   Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
 </IfModule>

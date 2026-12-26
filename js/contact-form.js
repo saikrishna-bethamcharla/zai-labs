@@ -26,6 +26,41 @@ const ZL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxB040Ab2YwkmQ8i9Td
     note.style.color = tone === 'bad' ? '#fca5a5' : '';
   }
 
+  const messages = {
+    name: 'Enter your name.',
+    email: 'Enter an email address in the format name@company.com.',
+    service: 'Choose the service you need.',
+    details: 'Tell us a little more about the project (at least 10 characters).'
+  };
+
+  function clearError(field) {
+    const group = field.closest('.form-group');
+    if (!group) return;
+    group.classList.remove('error');
+    const msg = group.querySelector('.field-error');
+    if (msg) msg.remove();
+    field.removeAttribute('aria-invalid');
+    field.removeAttribute('aria-describedby');
+  }
+
+  function showError(field, text) {
+    const group = field.closest('.form-group');
+    if (!group) return;
+    const msg = document.createElement('p');
+    msg.className = 'field-error';
+    msg.id = field.id + '-error';
+    msg.textContent = text;
+    group.appendChild(msg);
+    group.classList.add('error');
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-describedby', msg.id);
+  }
+
+  // An error goes away as soon as the visitor starts fixing that field
+  ['input', 'change'].forEach(type => form.addEventListener(type, e => {
+    if (e.target.getAttribute('aria-invalid')) clearError(e.target);
+  }));
+
   function trackLead(service) {
     if (typeof gtag !== 'function') return;
     // 'generate_lead' is GA4's standard lead event, so it shows up in
@@ -47,7 +82,7 @@ const ZL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxB040Ab2YwkmQ8i9Td
       '<h3>Enquiry received' + (first ? ', ' + escapeHtml(first) : '') + '</h3>' +
       '<p>Thank you for reaching out to Zai Labs. Our team will review your requirement and ' +
       'reach out to you shortly — typically within hours or within a business day.</p>' +
-      '<p class="zl-sub">A confirmation has been sent to your email. For anything urgent, ' +
+      '<p class="zl-sub">We will reply to the email address you gave us. For anything urgent, ' +
       'write to <a href="mailto:zailabsmedia@gmail.com">zailabsmedia@gmail.com</a>.</p>' +
       '<button type="button" class="btn btn-primary zl-again">Send another enquiry</button>';
 
@@ -82,7 +117,7 @@ const ZL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxB040Ab2YwkmQ8i9Td
 
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
-    form.querySelectorAll('.form-group').forEach(g => g.classList.remove('error'));
+    form.querySelectorAll('[aria-invalid]').forEach(clearError);
 
     const el = (n) => form.elements[n];
     const val = (n) => {
@@ -110,11 +145,8 @@ const ZL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxB040Ab2YwkmQ8i9Td
     if (data.details.length < 10) bad.push('details');
 
     if (bad.length) {
-      bad.forEach(n => {
-        const g = el(n) && el(n).closest('.form-group');
-        if (g) g.classList.add('error');
-      });
-      setNote('Please complete the highlighted fields.', 'bad');
+      bad.forEach(n => { if (el(n)) showError(el(n), messages[n]); });
+      setNote(bad.length === 1 ? 'One field needs your attention.' : bad.length + ' fields need your attention.', 'bad');
       if (el(bad[0])) el(bad[0]).focus();
       return;
     }
@@ -133,39 +165,30 @@ const ZL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxB040Ab2YwkmQ8i9Td
 
     const payload = JSON.stringify(data);
 
+    // Only say "received" when the server confirms it. If the reply cannot be
+    // read, the enquiry may be lost, so the visitor gets another way to send it.
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), 30000);
     try {
-      // Preferred path: readable response, so real errors surface.
       // text/plain avoids a CORS preflight, which Apps Script does not answer.
       const res = await fetch(ZL_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: payload
+        body: payload,
+        signal: stop.signal
       });
-      const out = await res.json().catch(() => null);
-      if (out && out.ok === false) throw new Error(out.error || 'Rejected.');
+      const out = await res.json();
+      if (!res.ok || !out || out.ok === false) throw new Error((out && out.error) || 'Rejected.');
       trackLead(data.service);
       showSuccess(data.name);
     } catch (err) {
-      console.warn('[zailabs] readable POST failed, falling back to opaque send', err);
-      try {
-        // Fallback: Apps Script sometimes refuses the CORS response even though
-        // it processes the request. no-cors still delivers the body; we just
-        // cannot read the reply, so treat a clean send as success.
-        await fetch(ZL_ENDPOINT, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: payload
-        });
-        trackLead(data.service);
-        showSuccess(data.name);
-      } catch (err2) {
-        console.error('[zailabs] enquiry failed', err2);
-        btn.disabled = false;
-        btn.textContent = 'Send Inquiry';
-        var waMsg = encodeURIComponent('Hi Zai Labs,\nName: ' + data.name + (data.company ? ' (' + data.company + ')' : '') + '\nEmail: ' + data.email + '\nPhone: ' + (data.phone || 'N/A') + '\nService: ' + data.service + '\nDetails: ' + data.details);
-        setNote('Could not send directly. Please <a href="https://wa.me/917895367999?text=' + waMsg + '" target="_blank" rel="noopener" style="color:#38bdf8;font-weight:600;text-decoration:underline">click here to send via WhatsApp</a> or email <a href="mailto:zailabsmedia@gmail.com" style="color:#38bdf8;text-decoration:underline">zailabsmedia@gmail.com</a>.', 'bad');
-      }
+      console.error('[zailabs] enquiry not confirmed', err);
+      btn.disabled = false;
+      btn.textContent = 'Send Inquiry';
+      const waMsg = encodeURIComponent('Hi Zai Labs,\nName: ' + data.name + (data.company ? ' (' + data.company + ')' : '') + '\nEmail: ' + data.email + '\nPhone: ' + (data.phone || 'N/A') + '\nService: ' + data.service + '\nDetails: ' + data.details);
+      setNote('We could not confirm that your enquiry reached us. Please <a href="https://wa.me/917895367999?text=' + waMsg + '" target="_blank" rel="noopener" style="color:#38bdf8;font-weight:600;text-decoration:underline">send it on WhatsApp</a> or email <a href="mailto:zailabsmedia@gmail.com" style="color:#38bdf8;text-decoration:underline">zailabsmedia@gmail.com</a>.', 'bad');
+    } finally {
+      clearTimeout(timer);
     }
   });
 
@@ -191,7 +214,7 @@ const ZL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxB040Ab2YwkmQ8i9Td
       '.zl-success h3{font-family:"Outfit",system-ui,sans-serif;font-size:1.55rem;font-weight:600;',
       '  margin-bottom:12px;letter-spacing:-.01em}',
       '.zl-success p{color:#94a3b8;max-width:46ch;margin:0 auto 12px;line-height:1.7}',
-      '.zl-success .zl-sub{font-size:.9rem;color:#64748b}',
+      '.zl-success .zl-sub{font-size:.9rem;color:#94a3b8}',
       '.zl-success .zl-again{margin-top:20px}',
       '@media (prefers-reduced-motion:reduce){.zl-success,.zl-tick::after{transition:none;animation:none}}'
     ].join('\n');

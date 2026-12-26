@@ -29,6 +29,7 @@ const ZL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxB040Ab2YwkmQ8i9Td
   const messages = {
     name: 'Enter your name.',
     email: 'Enter an email address in the format name@company.com.',
+    phone: 'Enter a phone number with at least 8 digits so we can reach you.',
     service: 'Choose the service you need.',
     details: 'Tell us a little more about the project (at least 10 characters).'
   };
@@ -138,9 +139,17 @@ const ZL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxB040Ab2YwkmQ8i9Td
 
     if (data.website) { showSuccess(data.name); return; }
 
+    const extra = [
+      ['Budget', val('budget')],
+      ['Needed', val('timeline')],
+      ['Reply by', val('reply')],
+      ['Found us through', visitSource()]
+    ].filter(x => x[1]).map(x => x[0] + ': ' + x[1]);
+
     const bad = [];
     if (!data.name) bad.push('name');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) bad.push('email');
+    if (val('reply') && data.phone.replace(/\D/g, '').length < 8) bad.push('phone');
     if (!data.service) bad.push('service');
     if (data.details.length < 10) bad.push('details');
 
@@ -163,7 +172,11 @@ const ZL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxB040Ab2YwkmQ8i9Td
       return;
     }
 
-    const payload = JSON.stringify(data);
+    // The Sheet has no columns for these answers, so they travel at the top of
+    // the project details. No change is needed in Apps Script.
+    const payload = JSON.stringify(Object.assign({}, data, {
+      details: (extra.length ? extra.join('\n') + '\n\n' : '') + data.details
+    }));
 
     // Only say "received" when the server confirms it. If the reply cannot be
     // read, the enquiry may be lost, so the visitor gets another way to send it.
@@ -191,6 +204,11 @@ const ZL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxB040Ab2YwkmQ8i9Td
       clearTimeout(timer);
     }
   });
+
+  // Saved by head.js on the first page of the visit
+  function visitSource() {
+    try { return (sessionStorage.getItem('zl-source') || '').slice(0, 150); } catch (e) { return ''; }
+  }
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

@@ -70,7 +70,7 @@
 
   // Creative Cascading Scroll Reveals with Intelligent Grid Stagger
   const revealGrids = document.querySelectorAll(
-    '.channels-grid, .services-grid, .projects-grid, .showcase-wall, .about-stats, .process-grid, .values-grid, .features-grid, .pd-feat-grid, .team-grid'
+    '.channels-grid, .services-grid, .projects-grid, .about-stats, .process-grid, .values-grid, .features-grid, .pd-feat-grid, .team-grid'
   );
   revealGrids.forEach(grid => {
     const items = grid.querySelectorAll('.reveal');

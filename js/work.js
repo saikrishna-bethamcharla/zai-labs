@@ -169,6 +169,8 @@ var RASHMI_CASE = {
   tertiaryLinkText: 'Begin a Conversation'
 };
 
+// Two Aura files are named after the wrong pack: aura-nila.webp shows Vana and
+// aura-vana.webp shows Kesh. aura-kesh.webp is the logo.
 var AURA_CASE = {
   client: 'Aura Organics',
   badge: 'Botanical Luxury Wellness',
@@ -183,10 +185,10 @@ var AURA_CASE = {
       note: 'Five products, one shelf language',
       items: [
         { img: 'assets/aura-kaya.webp', caption: 'Kaya — Turmeric + Saffron Face Serum' },
-        { img: 'assets/aura-nila.webp', caption: 'Nila — Blue Lotus + Rose Facial Oil' },
+        { img: 'assets/aura-nila-shoot-1.webp', caption: 'Nila — Blue Lotus + Rose Facial Oil' },
         { img: 'assets/aura-amara.webp', caption: 'Amara — Sandalwood + Vetiver Body Oil' },
-        { img: 'assets/aura-vana.webp', caption: 'Vana — Neem + Green Tea Body Wash' },
-        { img: 'assets/aura-kesh.webp', caption: 'Kesh — Amla + Bhringraj Hair Oil' }
+        { img: 'assets/aura-nila.webp', caption: 'Vana — Neem + Green Tea Body Wash' },
+        { img: 'assets/aura-vana.webp', caption: 'Kesh — Amla + Bhringraj Hair Oil' }
       ]
     },
     {

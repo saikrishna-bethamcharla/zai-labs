@@ -14,7 +14,7 @@ header('Content-Type: text/html; charset=UTF-8');
   <meta name="description" content="That page does not exist. Browse Zai Labs — AI films, software, branding and digital marketing.">
   <meta name="robots" content="noindex, follow">
   <meta name="theme-color" content="#02040a">
-  <script src="/js/head.js?v=20261230"></script>
+  <script src="/js/head.js?v=20261231"></script>
   <!-- Google Analytics 4 -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z7P6HMKLRH"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,7 +39,7 @@ header('Content-Type: text/html; charset=UTF-8');
   <meta name="twitter:title" content="Page not found — Zai Labs">
   <meta name="twitter:description" content="That page does not exist. Browse Zai Labs — AI films, software, branding and digital marketing.">
   <meta name="twitter:image" content="https://zailabs.co.in/assets/og-image.jpg">
-  <link rel="stylesheet" href="/css/styles.css?v=20261230">
+  <link rel="stylesheet" href="/css/styles.css?v=20261231">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -184,6 +184,7 @@ header('Content-Type: text/html; charset=UTF-8');
     </div>
   </footer>
 
-  <script src="/js/main.js?v=20261230"></script>
+  <script src="/js/main.js?v=20261231"></script>
+  <script src="/js/assistant.js?v=20261231"></script>
 </body>
 </html>

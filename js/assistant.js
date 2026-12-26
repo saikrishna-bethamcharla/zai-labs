@@ -25,10 +25,10 @@
       words: ['website', 'web site', 'web app', 'webpage', 'landing page', 'ecommerce', 'e commerce', 'online store', 'online shop', 'portal'],
       say: 'We design and build company websites, online stores and web apps. They can be in more than one language, such as English with Hindi or Telugu.' },
     { name: 'Software Development', page: 'software-development.html',
-      words: ['software', 'crm', 'erp', 'dashboard', 'database', 'internal tool', 'api', 'billing system'],
+      words: ['software', 'crm', 'erp', 'dashboard', 'database', 'internal tool', 'api', 'billing system'], more: [['Try our booking demo', 'clinic-booking-demo.html']],
       say: 'We build custom business software: internal portals, automation, and the APIs and databases behind them. You can start small and add to it.' },
     { name: 'Mobile App Development', page: 'mobile-app-development.html',
-      words: ['app', 'apps', 'mobile app', 'android', 'ios', 'iphone', 'flutter', 'react native', 'play store'],
+      words: ['app', 'apps', 'mobile app', 'android', 'ios', 'iphone', 'flutter', 'react native', 'play store'], more: [['Try our booking demo', 'clinic-booking-demo.html']],
       say: 'We build Android and iPhone apps, from the first screen design to the server behind them. For most business apps, one shared codebase covers both phones.' },
     { name: 'AI Solutions', page: 'ai-solutions.html',
       words: ['ai solution', 'automation', 'automate', 'chatbot', 'chat bot', 'artificial intelligence', 'ai agent', 'machine learning'],
@@ -63,7 +63,10 @@
       say: 'Most AI videos take 3 to 7 days from script to final 4K master. Websites, apps and software depend on the scope. We confirm the date before we start.', chips: ['quote'] },
     { id: 'work', words: ['portfolio', 'your work', 'projects', 'examples', 'samples', 'case study', 'case studies', 'clients', 'experience', 'worked with', 'previous work'],
       say: 'Here are three projects to start with. Vasudha Pharma is a website in English and Hindi, Neo Belva is an AI character and brand film, and Aura Organics is a full identity with packaging.',
-      links: [['Vasudha Pharma', 'vasudha-pharma.html'], ['Neo Belva', 'neo-belva.html'], ['Aura Organics', 'aura-organics.html'], ['All projects', 'projects.html']] },
+      links: [['Vasudha Pharma', 'vasudha-pharma.html'], ['Neo Belva', 'neo-belva.html'], ['Aura Organics', 'aura-organics.html'], ['Booking app demo', 'clinic-booking-demo.html'], ['All projects', 'projects.html']] },
+    { id: 'demo', words: ['demo', 'clinic', 'hospital', 'doctor', 'booking', 'booking app', 'booking system', 'appointment', 'appointment app'],
+      say: 'You can try a clinic booking app we built. Book a visit as a patient and it appears on the staff dashboard. It is our own demo with sample data, and the same idea works for salons, classes and other services.',
+      links: [['Open the demo', 'clinic-booking-demo.html']], chips: ['quote'] },
     { id: 'services', words: ['services', 'what do you do', 'what you do', 'offer', 'provide', 'help me with', 'can you do'],
       say: 'We do three things: build websites, apps and software; make AI films, commercials and animation; and handle branding and digital marketing. Which one do you need?',
       links: [['All services', 'services.html']], chips: ['services'] },
@@ -170,7 +173,7 @@
       return bot(topic.say, [[service.name, service.page]], ['Get a quote']);
     }
     if (service && (!topic || s.score >= t.score || topic.id === 'services')) {
-      return bot(service.say, [['See ' + service.name, service.page]], ['Get a quote', 'What does it cost?', 'How long does it take?']);
+      return bot(service.say, [['See ' + service.name, service.page]].concat(service.more || []), ['Get a quote', 'What does it cost?', 'How long does it take?']);
     }
     if (topic) {
       var chips = [];

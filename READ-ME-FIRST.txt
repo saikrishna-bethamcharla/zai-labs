@@ -1,0 +1,52 @@
+ZAI LABS — WHAT THIS FOLDER IS
+==============================
+
+This folder is your LIVE site plus the new work pages. It was rebuilt
+from the files you sent from the server, so nothing live is lost:
+GA4, OG/Twitter meta, JSON-LD schema, favicons, logo-mark, robots,
+sitemap, .htaccess and the 404 pages are all still here.
+
+UPLOAD THE WHOLE FOLDER.
+There is no longer a "safe subset" — every file here is current.
+
+Three files deserve a note:
+
+  js/contact-form.js   Your Apps Script Web App URL is already pasted in.
+                       The enquiry form still writes to your Google Sheet.
+
+  js/main.js           The old mailto submit handler was removed, because
+                       contact-form.js owns the form. Before, both fired.
+
+  js/projects.js       NOT loaded by any page right now. See below.
+
+
+WHERE THE CONTENT LIVES
+-----------------------
+js/work.js is the one file to edit. It holds:
+
+  ZL_REEL       the homepage showreel. Paste the link when it is up.
+  ZL_PROJECTS   the projects and the films inside each one.
+  ZL_SERVICES   which films show on which Services card.
+
+ADD A FILM
+  Copy an existing { ... } block inside the right project's films: [ ]
+  and change title, desc, meta and video. Thumbnails come from YouTube
+  automatically. If a project's film count changes, update the
+  "N films" badge in projects.html.
+
+REMOVE A FILM
+  Delete its { ... } block.
+
+MAP A FILM TO A SERVICES CARD
+  In ZL_SERVICES add ['project-key', index] — index counts from 0.
+
+
+TWO CONTENT SYSTEMS — PICK ONE
+------------------------------
+js/projects.js is your Google-Sheet-driven Projects renderer. It reads a
+"Projects" tab and replaces the whole projects grid. js/work.js is the
+file-driven system with detail pages, service views and case notes.
+
+They both own the projects grid, so only one can run. Right now work.js
+is loaded and projects.js is not. If you would rather drive projects
+from the sheet, say so and it gets rewired the other way.

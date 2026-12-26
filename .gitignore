@@ -1,0 +1,15 @@
+# Local tooling and build output
+.claude/
+*.zip
+
+# Never publish secrets or the removed admin portal
+.env
+.env.*
+*.pem
+*.key
+_admin_portal/
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store

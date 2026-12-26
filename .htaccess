@@ -1,0 +1,78 @@
+# Zai Labs — error pages, canonical URLs, HTTPS, caching & security hardening
+
+# ErrorDocument first. GoDaddy ignores it on some plans, so the rewrite
+# fallback at the bottom of the rewrite block does the real work.
+ErrorDocument 404 /404.php
+ErrorDocument 403 /404.php
+
+Options -Indexes
+DirectoryIndex index.html
+ServerSignature Off
+
+# ---- Block access to hidden files, backups, archives and sensitive files ----
+<FilesMatch "(^\.|\.(bak|config|sql|ini|log|sh|inc|swp|dist|env|zip|tar|gz)|(READ-ME-FIRST|README)\.txt)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Never touch the error page itself
+  RewriteRule ^404\.(php|html)$ - [L]
+
+  # Block access to private internal folders and sensitive files
+  RewriteRule ^(_admin_portal|\.git|READ-ME-FIRST\.txt|README\.txt|.*\.zip$) - [F,L]
+
+  # 1. Force HTTPS
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^(.*)$ https://zailabs.co.in/$1 [R=301,L]
+
+  # 2. Drop www — zailabs.co.in is the one canonical host
+  RewriteCond %{HTTP_HOST} ^www\.zailabs\.co\.in$ [NC]
+  RewriteRule ^(.*)$ https://zailabs.co.in/$1 [R=301,L]
+
+  # 3. /index.html -> /   (one URL for the homepage, not two)
+  RewriteCond %{THE_REQUEST} \s/index\.html[\s?] [NC]
+  RewriteRule ^index\.html$ / [R=301,L]
+
+  # 4. Anything that is not a real file or folder -> the branded 404 page.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_URI} !^/404\.(php|html)$
+  RewriteRule ^ /404.php [L]
+</IfModule>
+
+# ---- Compression ----
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml \
+    application/javascript application/json image/svg+xml
+</IfModule>
+
+# ---- Browser caching ----
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css                 "access plus 1 month"
+  ExpiresByType application/javascript   "access plus 1 month"
+  ExpiresByType image/png                "access plus 6 months"
+  ExpiresByType image/jpeg               "access plus 6 months"
+  ExpiresByType image/webp               "access plus 6 months"
+  ExpiresByType image/svg+xml            "access plus 6 months"
+  ExpiresByType text/html                "access plus 0 seconds"
+</IfModule>
+
+# ---- Hardened security headers ----
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
+</IfModule>

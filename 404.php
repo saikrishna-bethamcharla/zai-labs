@@ -44,7 +44,7 @@ header('Content-Type: text/html; charset=UTF-8');
   <meta name="twitter:title" content="Page not found — Zai Labs">
   <meta name="twitter:description" content="That page does not exist. Browse Zai Labs — AI films, software, branding and digital marketing.">
   <meta name="twitter:image" content="https://zailabs.co.in/assets/og-image.png">
-  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/styles.css?v=20261226">
 </head>
 <body>
   <div class="noise" aria-hidden="true"></div>
@@ -182,6 +182,6 @@ header('Content-Type: text/html; charset=UTF-8');
     </div>
   </footer>
 
-  <script src="/js/main.js"></script>
+  <script src="/js/main.js?v=20261226"></script>
 </body>
 </html>

@@ -177,7 +177,7 @@ header('Content-Type: text/html; charset=UTF-8');
         </div>
       </div>
       <div class="footer-bottom">
-        <p>© 2026 Zai Labs Private Limited · Hyderabad, India · All rights reserved.</p>
+        <p>© 2026 Zai Labs Private Limited · Hyderabad, India · All rights reserved.<br>CIN U62013TS2026PTC218803</p>
         <p><a href="/privacy.html">Privacy policy</a></p>
         <p>Founded by Kishore Varma Rudhraraju</p>
       </div>

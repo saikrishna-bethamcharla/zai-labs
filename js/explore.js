@@ -6,11 +6,11 @@
   if (!stage) return;
 
   var GROUPS = {
-    tech: { color: [116, 190, 236], name: 'AI and software' },
-    film: { color: [240, 160, 122], name: 'Films and video' },
-    brand: { color: [140, 208, 172], name: 'Brand and marketing' },
-    media: { color: [226, 202, 142], name: 'Our channels' },
-    work: { color: [164, 176, 196], name: 'Our work' },
+    tech: { color: [56, 182, 255], deep: [18, 58, 122], name: 'AI and software' },
+    film: { color: [255, 116, 72], deep: [104, 32, 78], name: 'Films and video' },
+    brand: { color: [64, 236, 164], deep: [10, 78, 84], name: 'Brand and marketing' },
+    media: { color: [176, 136, 255], deep: [60, 40, 128], name: 'Our channels' },
+    work: { color: [236, 241, 255], deep: [62, 74, 112], name: 'Our work' },
     core: { color: [241, 245, 249], name: 'Hyderabad, India' }
   };
   // Direction of each item on the globe, in degrees: [longitude, latitude].
@@ -246,12 +246,12 @@
     var linkIn = ease((age - .9) / 1.4);
     for (i = 0; i < links.length; i++) {
       var l = links[i], A = l.a, B = l.b, on = focus && (A === focus || B === focus);
-      l.glow += ((on ? .85 : focus ? .05 : .2) - l.glow) * (quiet ? 1 : Math.min(1, dt * 9));
+      l.glow += ((on ? .85 : focus ? .07 : .3) - l.glow) * (quiet ? 1 : Math.min(1, dt * 9));
       p = project(l.mx, l.my, l.mz);
       // Bend point for a curve that passes through the middle of the link.
       var qx = 2 * p.x - (A.sx + B.sx) / 2, qy = 2 * p.y - (A.sy + B.sy) / 2;
       var depth = on ? 1 : .3 + .7 * Math.max(0, Math.min(1, (p.z + 1) / 2));
-      ctx.strokeStyle = rgba([186, 202, 224], l.glow * depth * linkIn); ctx.lineWidth = on ? 1 : .8;
+      ctx.strokeStyle = rgba(GROUPS[(A.g === 'core' ? B : A).g].color, l.glow * depth * linkIn); ctx.lineWidth = on ? 1 : .8;
       ctx.beginPath(); ctx.moveTo(A.sx, A.sy); ctx.quadraticCurveTo(qx, qy, B.sx, B.sy); ctx.stroke();
       if (quiet || !on) continue;
       for (var j = 0; j < 4; j++) {
@@ -268,7 +268,7 @@
       n = order[i];
       var near = Math.max(0, Math.min(1, (n.depth + 1) / 2)), c = GROUPS[n.g].color;
       var rad = Math.max(.1, n.size * n.k * (small ? .6 : .92) * (.6 + .4 * zoom) * (n === focus ? 1.12 : 1) * Math.min(1, n.grow * 1.2));
-      a = n.glow * Math.max(n === focus || n === picked ? 1 : focus && n.lit ? .8 : n.hub ? .62 : 0, .17 + .83 * near * near) * Math.min(1, n.grow * 2); n.rad = rad;
+      a = Math.max(n === focus || n === picked ? 1 : focus && n.lit ? .85 : n.hub ? .7 : 0, Math.pow(near, 1.6)); n.rad = rad;
       if (n.g === 'core') {
         ctx.globalAlpha = Math.max(.35, n.glow) * Math.min(1, n.grow * 2);
         ctx.fillStyle = '#060c16'; ctx.beginPath(); ctx.arc(n.sx, n.sy, rad, 0, 6.283); ctx.fill();
@@ -276,8 +276,12 @@
         if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, n.sx - rad * .66, n.sy - rad * .66, rad * 1.32, rad * 1.32);
         ctx.globalAlpha = 1;
       } else {
-        // Flat and solid: distance fades the colour into the background, not the dot itself.
-        ctx.fillStyle = 'rgb(' + c.map(function (v, q) { return Math.round([2, 4, 10][q] + (v - [2, 4, 10][q]) * a); }).join(',') + ')';
+        // Flat and solid. Far items sink into a deep shade of their own colour.
+        var show = n.glow * Math.min(1, n.grow * 2);
+        ctx.fillStyle = 'rgb(' + c.map(function (v, q) {
+          var deep = GROUPS[n.g].deep[q], tone = deep + (v - deep) * a, back = [3, 7, 18][q];
+          return Math.round(back + (tone - back) * show);
+        }).join(',') + ')';
         ctx.beginPath(); ctx.arc(n.sx, n.sy, rad, 0, 6.283); ctx.fill();
       }
       if (n === picked) { ctx.strokeStyle = rgba(c, .8); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(n.sx, n.sy, rad + 6, 0, 6.283); ctx.stroke(); }

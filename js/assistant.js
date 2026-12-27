@@ -12,8 +12,6 @@
 (function () {
   'use strict';
 
-  // Same address as ZL_ENDPOINT in contact-form.js. Change both together.
-  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbxB040Ab2YwkmQ8i9TdUg1O0JnPZn7AkPlYdDJMmRDQNJ3PPVgekTpfv2zgkhcEsN986Q/exec';
   var WHATSAPP = 'https://wa.me/917895367999';
   var STORE = 'zl-chat';
   var ROOT = new URL('../', document.currentScript.src).href;
@@ -25,7 +23,7 @@
       words: ['website', 'web site', 'web app', 'webpage', 'landing page', 'ecommerce', 'e commerce', 'online store', 'online shop', 'portal'],
       say: 'We design and build company websites, online stores and web apps. They can be in more than one language, such as English with Hindi or Telugu.' },
     { name: 'Software Development', page: 'software-development.html',
-      words: ['software', 'crm', 'erp', 'dashboard', 'database', 'internal tool', 'api', 'billing system'], more: [['Try our booking demo', 'clinic-booking-demo.html']],
+      words: ['software', 'erp', 'dashboard', 'database', 'internal tool', 'api', 'billing system'], more: [['Try our booking demo', 'clinic-booking-demo.html']],
       say: 'We build custom business software: internal portals, automation, and the APIs and databases behind them. You can start small and add to it.' },
     { name: 'Mobile App Development', page: 'mobile-app-development.html',
       words: ['app', 'apps', 'mobile app', 'android', 'ios', 'iphone', 'flutter', 'react native', 'play store'], more: [['Try our booking demo', 'clinic-booking-demo.html']],
@@ -67,6 +65,9 @@
     { id: 'demo', words: ['demo', 'clinic', 'hospital', 'doctor', 'booking', 'booking app', 'booking system', 'appointment', 'appointment app'],
       say: 'You can try a clinic booking app we built. Book a visit as a patient and it appears on the staff dashboard. It is our own demo with sample data, and the same idea works for salons, classes and other services.',
       links: [['Open the demo', 'clinic-booking-demo.html']], chips: ['quote'] },
+    { id: 'crm', words: ['crm', 'crm demo', 'lead management', 'manage leads', 'customer management', 'sales software'],
+      say: 'You can try our CRM. We built it for our own enquiries, and the demo has the same screens with made-up leads. We can build one around the way you sell.',
+      links: [['Open the CRM demo', 'crm-demo.html'], ['Software Development', 'software-development.html']], chips: ['quote'] },
     { id: 'services', words: ['services', 'what do you do', 'what you do', 'offer', 'provide', 'help me with', 'can you do'],
       say: 'We do three things: build websites, apps and software; make AI films, commercials and animation; and handle branding and digital marketing. Which one do you need?',
       links: [['All services', 'services.html']], chips: ['services'] },
@@ -238,21 +239,12 @@
     var d = state.data;
     state.step = 'sending';
     bot('Sending…', null, []);
-    var stop = new AbortController();
-    var timer = setTimeout(function () { stop.abort(); }, 30000);
-    // text/plain avoids a CORS preflight, which Apps Script does not answer
-    fetch(ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-        name: d.name, company: '', email: d.email, phone: d.phone || '', service: d.service,
-        details: details(), website: '', source_page: location.pathname.split('/').pop() || 'index.html'
-      }),
-      signal: stop.signal
-    }).then(function (res) {
-      return res.json().then(function (out) {
-        if (!res.ok || !out || out.ok === false) throw new Error((out && out.error) || 'Rejected.');
-      });
+    var from = '';
+    try { from = (sessionStorage.getItem('zl-source') || '').slice(0, 150); } catch (e) {}
+    window.ZL_SEND({
+      name: d.name, company: '', email: d.email, phone: d.phone || '', service: d.service, details: d.details,
+      budget: d.budget, timeline: d.timeline, reply_by: d.reply, source: from,
+      website: '', source_page: location.pathname.split('/').pop() || 'index.html', channel: 'chat'
     }).then(function () {
       track('generate_lead', { form_name: 'chat_assistant', service_required: d.service });
       endEnquiry();
@@ -263,7 +255,7 @@
       bot('I could not confirm that your enquiry reached us. Please send it on WhatsApp, or try again.',
         [['Send on WhatsApp', WHATSAPP + '?text=' + encodeURIComponent('Hi Zai Labs,\nName: ' + d.name + '\nEmail: ' + d.email + '\nPhone: ' + (d.phone || 'N/A') + '\nService: ' + d.service + '\n' + details())]],
         ['Try again', 'Cancel']);
-    }).then(function () { clearTimeout(timer); });
+    });
   }
   function endEnquiry() { state.step = ''; state.data = {}; state.topic = ''; }
 

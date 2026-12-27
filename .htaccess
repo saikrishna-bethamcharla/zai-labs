@@ -10,7 +10,7 @@ DirectoryIndex index.html
 ServerSignature Off
 
 # ---- Block access to hidden files, backups, archives and sensitive files ----
-<FilesMatch "^\.|\.(bak|config|sql|ini|log|sh|gs|inc|swp|dist|env|zip|tar|gz)$|^(READ-ME-FIRST|README)\.txt$">
+<FilesMatch "^\.|\.(bak|config|sql|ini|log|sh|gs|inc|swp|dist|env|zip|tar|gz|md)$|^(READ-ME-FIRST|README)\.txt$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>
@@ -27,7 +27,7 @@ ServerSignature Off
   RewriteRule ^404\.(php|html)$ - [L]
 
   # Block access to private internal folders and sensitive files
-  RewriteRule ^(_admin_portal|\.git|apps-script|READ-ME-FIRST\.txt|README\.txt|footer\.html$|js/projects\.js$|.*\.zip$) - [F,L]
+  RewriteRule ^(_admin_portal|\.git|apps-script|crm/lib|READ-ME-FIRST\.txt|README\.txt|footer\.html$|js/projects\.js$|.*\.zip$) - [F,L]
 
   # 1. Force HTTPS
   RewriteCond %{HTTPS} !=on

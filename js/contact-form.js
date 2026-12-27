@@ -3,10 +3,8 @@
    Sends the form data in the background, then shows a
    confirmation panel. The visitor's email app is never opened.
 
-   >>> ONE EDIT: paste your Apps Script Web App URL below. <<<
+   Where enquiries go is set in js/enquiry.js.
    ============================================================ */
-
-const ZL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxB040Ab2YwkmQ8i9TdUg1O0JnPZn7AkPlYdDJMmRDQNJ3PPVgekTpfv2zgkhcEsN986Q/exec';
 
 (function () {
   'use strict';
@@ -139,13 +137,6 @@ const ZL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxB040Ab2YwkmQ8i9Td
 
     if (data.website) { showSuccess(data.name); return; }
 
-    const extra = [
-      ['Budget', val('budget')],
-      ['Needed', val('timeline')],
-      ['Reply by', val('reply')],
-      ['Found us through', visitSource()]
-    ].filter(x => x[1]).map(x => x[0] + ': ' + x[1]);
-
     const bad = [];
     if (!data.name) bad.push('name');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) bad.push('email');
@@ -164,34 +155,18 @@ const ZL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxB040Ab2YwkmQ8i9Td
     btn.textContent = 'Sending…';
     setNote('', 'ok');
 
-    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(ZL_ENDPOINT)) {
-      btn.disabled = false;
-      btn.textContent = 'Send Inquiry';
-      setNote('Form endpoint not configured. Please email zailabsmedia@gmail.com.', 'bad');
-      console.error('[zailabs] ZL_ENDPOINT is not a deployed /exec URL:', ZL_ENDPOINT);
-      return;
-    }
-
-    // The Sheet has no columns for these answers, so they travel at the top of
-    // the project details. No change is needed in Apps Script.
-    const payload = JSON.stringify(Object.assign({}, data, {
-      details: (extra.length ? extra.join('\n') + '\n\n' : '') + data.details
-    }));
+    const lead = Object.assign({}, data, {
+      budget: val('budget'),
+      timeline: val('timeline'),
+      reply_by: val('reply'),
+      source: visitSource(),
+      channel: 'form'
+    });
 
     // Only say "received" when the server confirms it. If the reply cannot be
     // read, the enquiry may be lost, so the visitor gets another way to send it.
-    const stop = new AbortController();
-    const timer = setTimeout(() => stop.abort(), 30000);
     try {
-      // text/plain avoids a CORS preflight, which Apps Script does not answer.
-      const res = await fetch(ZL_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: payload,
-        signal: stop.signal
-      });
-      const out = await res.json();
-      if (!res.ok || !out || out.ok === false) throw new Error((out && out.error) || 'Rejected.');
+      await ZL_SEND(lead);
       trackLead(data.service);
       showSuccess(data.name);
     } catch (err) {
@@ -200,8 +175,6 @@ const ZL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxB040Ab2YwkmQ8i9Td
       btn.textContent = 'Send Inquiry';
       const waMsg = encodeURIComponent('Hi Zai Labs,\nName: ' + data.name + (data.company ? ' (' + data.company + ')' : '') + '\nEmail: ' + data.email + '\nPhone: ' + (data.phone || 'N/A') + '\nService: ' + data.service + '\nDetails: ' + data.details);
       setNote('We could not confirm that your enquiry reached us. Please <a href="https://wa.me/917895367999?text=' + waMsg + '" target="_blank" rel="noopener" style="color:#38bdf8;font-weight:600;text-decoration:underline">send it on WhatsApp</a> or email <a href="mailto:zailabsmedia@gmail.com" style="color:#38bdf8;text-decoration:underline">zailabsmedia@gmail.com</a>.', 'bad');
-    } finally {
-      clearTimeout(timer);
     }
   });
 

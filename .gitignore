@@ -8,6 +8,8 @@
 *.pem
 *.key
 _admin_portal/
+zl-crm-config.php
+zl-crm-backups/
 
 # OS files
 Thumbs.db

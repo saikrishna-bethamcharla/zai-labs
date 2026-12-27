@@ -1,0 +1,2 @@
+# The CRM starts at index.php. HTTPS and the 404 rules come from the main .htaccess.
+DirectoryIndex index.php

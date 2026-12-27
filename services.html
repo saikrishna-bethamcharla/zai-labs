@@ -8,13 +8,13 @@
   <meta name="description"
     content="Explore Zai Labs services: AI Solutions, Software Development, Mobile Apps, Websites, Branding, AI Videos, Motion Graphics, Digital Marketing and more.">
   <meta name="theme-color" content="#02040a">
-  <script src="js/head.js?v=20270104"></script>
+  <script src="js/head.js?v=20270105"></script>
   <!-- Google Analytics 4 -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z7P6HMKLRH"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet">
   <link rel="icon" href="assets/favicon-32.png" sizes="32x32">
   <link rel="icon" href="assets/favicon-96.png" sizes="96x96">
@@ -37,7 +37,9 @@
   <meta name="twitter:description"
     content="Eleven capabilities across AI, software, web, branding, film and digital marketing.">
   <meta name="twitter:image" content="https://zailabs.co.in/assets/og-image.jpg">
-  <link rel="stylesheet" href="css/styles.css?v=20270104">
+  <link rel="stylesheet" href="css/styles.css?v=20270105">
+  <link rel="stylesheet" href="css/explore.css?v=20270105">
+  <noscript><style>.ex-stage { display: none; }</style></noscript>
 </head>
 
 <body>
@@ -76,16 +78,24 @@
 
   <main id="main" tabindex="-1">
 
-  <section class="page-hero">
+  <div class="ex-hero">
+  <section class="ex-top">
     <div class="container">
-      <span class="tag reveal">Capabilities</span>
-      <h1 class="reveal">Services Built for<br><span class="gradient-text">the Future</span></h1>
-      <p class="reveal">Eleven specialized capabilities spanning artificial intelligence, technology, design and media
-        production.</p>
+      <h1>Services Built for <span class="gradient-text">the Future</span></h1>
+      <p>Eleven services, and how they connect to our work. Drag to turn the map, or pick anything to learn more.</p>
+      <a class="ex-skip" href="#all-services">See all services</a>
     </div>
   </section>
 
-  <section class="section services" style="padding-top:1rem">
+  <section class="ex-stage" id="explore" aria-label="Map of Zai Labs services and work">
+    <canvas aria-hidden="true"></canvas>
+    <button type="button" class="ex-pause">Pause motion</button>
+    <div class="ex-items"></div>
+    <div class="ex-panel" role="region" aria-label="Details" hidden></div>
+  </section>
+  </div>
+
+  <section class="section services" id="all-services" style="padding-top:1rem">
     <h2 class="sr-only">All services</h2>
     <div class="container">
       <div class="services-grid">
@@ -350,10 +360,11 @@
     <span class="wa-tip">Chat on WhatsApp</span>
   </a>
 
-  <script src="js/main.js?v=20270104"></script>
-  <script src="js/enquiry.js?v=20270104"></script>
-  <script src="js/assistant.js?v=20270104"></script>
-  <script src="js/work.js?v=20270104"></script>
+  <script src="js/main.js?v=20270105"></script>
+  <script src="js/enquiry.js?v=20270105"></script>
+  <script src="js/assistant.js?v=20270105"></script>
+  <script src="js/work.js?v=20270105"></script>
+  <script src="js/explore.js?v=20270105"></script>
 
   <div class="video-lightbox" id="videoLightbox" role="dialog" aria-modal="true" aria-label="Media viewer" hidden>
     <div class="vl-frame">

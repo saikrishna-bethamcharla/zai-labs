@@ -1,9 +1,14 @@
-/* 3D map of services and work (PREVIEW) */
+/* 3D map of services and work, at the top of services.html */
 .ex-top { padding: calc(var(--header) + 2rem) 0 1rem; }
 .ex-top h1 { font-family: var(--font-d); font-size: clamp(2rem, 4.2vw, 3.1rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
 .ex-top p { max-width: 60ch; margin-top: .8rem; font-size: 1.05rem; line-height: 1.6; color: #b6c2d2; }
 
-.ex-stage { position: relative; overflow: hidden; height: clamp(560px, calc(100svh - var(--header)), 980px); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.ex-skip { display: inline-flex; align-items: center; min-height: 44px; margin-top: .4rem; color: var(--sky-soft); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; pointer-events: auto; }
+.ex-skip:hover { color: var(--text); }
+.ex-skip:focus-visible { outline: 2px solid var(--sky-soft); outline-offset: 2px; }
+#all-services { scroll-margin-top: var(--header); }
+
+.ex-stage { position: relative; overflow: hidden; height: clamp(560px, calc(100svh - var(--header) - 40px), 940px); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .ex-stage.is-turning, .ex-stage.is-turning .ex-item { cursor: grabbing; }
 .ex-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ex-items { position: absolute; inset: 0; isolation: isolate; }
@@ -19,6 +24,8 @@
 
 .ex-panel { position: absolute; z-index: 3; top: 50%; right: 5rem; translate: 0 -50%; width: min(350px, 38%); max-height: calc(100% - 2rem); overflow: auto; padding: 1rem 1.5rem 1.5rem; border: 1px solid var(--border-strong); border-radius: var(--r); background: #0a121e; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); cursor: auto; user-select: text; -webkit-user-select: text; animation: ex-in .5s var(--ease); scrollbar-color: #33445a transparent; }
 .ex-panel[hidden] { display: none; }
+/* Paused motion freezes animations at their first frame, which would leave the panel invisible. */
+.motion-paused .ex-panel { animation: none !important; }
 @keyframes ex-in { from { opacity: 0; transform: translateX(28px); } }
 .ex-bar { display: flex; gap: .3rem; margin: 0 -.7rem .5rem; }
 .ex-icon { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: #c9d4e2; cursor: pointer; }
@@ -40,7 +47,7 @@
 @media (min-width: 1100px) {
   .ex-hero { position: relative; padding-top: var(--header); }
   .ex-top { position: absolute; z-index: 2; top: calc(var(--header) + 2.4rem); left: 0; right: 0; padding: 0; pointer-events: none; transition: opacity .4s; }
-  .ex-open .ex-top { opacity: 0; }
+  .ex-open .ex-top { opacity: 0; visibility: hidden; }
   .ex-top h1 { max-width: 9ch; font-size: 2.5rem; }
   .ex-top p { max-width: 15rem; font-size: 1rem; }
 }
@@ -49,7 +56,7 @@
   .ex-top { padding-top: calc(var(--header) + 1.2rem); }
   /* The floating buttons would cover the panel */
   .ex-open .zc-open, .ex-open .wa-float, .ex-open .scroll-top { visibility: hidden; }
-  .ex-stage { height: clamp(520px, calc(100svh - 150px), 720px); }
+  .ex-stage { height: clamp(480px, calc(100svh - 270px), 640px); }
   .ex-pause { left: 59%; }
   .ex-panel { top: auto; bottom: .8rem; left: .8rem; right: .8rem; translate: none; width: auto; max-height: 56%; padding: .5rem 1.2rem 1.2rem; }
   .ex-panel h2 { font-size: 1.4rem; }

@@ -1,4 +1,4 @@
-/* Zai Labs — 3D map of services and work (PREVIEW).
+/* Zai Labs — 3D map of services and work, at the top of services.html.
    Plain canvas, no library. Each item is a real button, so it also works with a keyboard. */
 (function () {
   'use strict';
@@ -171,8 +171,8 @@
     canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     wide = small ? .82 : Math.max(1, Math.min(1.26, W / H * .8));
     R = Math.min(H * (small ? .3 : .355), W * (small ? .37 : .36) / wide);
-    var hb = document.querySelector('.ex-top p').getBoundingClientRect(), hs = stage.getBoundingClientRect();
-    title = { l: 0, t: 0, r: hb.right - hs.left + 12, b: hb.bottom - hs.top + 12 };
+    var hb = document.querySelector('.ex-top p').getBoundingClientRect(), hl = document.querySelector('.ex-skip').getBoundingClientRect(), hs = stage.getBoundingClientRect();
+    title = { l: 0, t: 0, r: hb.right - hs.left + 12, b: hl.bottom - hs.top + 8 };
     ITEMS.forEach(function (n) { n.lw = n.label.offsetWidth; n.lh = n.label.offsetHeight; });
     fresh = true; wake();
   }
@@ -358,6 +358,7 @@
     });
     panel.appendChild(box); panel.scrollTop = 0;
     var target = keep ? panel.querySelector('[aria-label="' + keep + '"]') : h; target.focus({ preventScroll: true });
+    if (small) panel.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' }); // the panel sits low on phones
     link(n.id); tick = 0; wake();
   }
   function close() {

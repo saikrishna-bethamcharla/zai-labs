@@ -7,6 +7,7 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 define('ZL_CRM', 1);
 require __DIR__ . '/lib/boot.php';
 
+upgrade();
 $dir = (getenv('ZL_CRM_CONFIG') ? dirname(getenv('ZL_CRM_CONFIG')) : dirname(__DIR__, 2)) . '/zl-crm-backups';
 if (!is_dir($dir) && !mkdir($dir, 0700)) { fwrite(STDERR, "Could not create $dir\n"); exit(1); }
 $file = $dir . '/crm-' . date('Y-m-d-His') . '.sql.gz';

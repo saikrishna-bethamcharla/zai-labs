@@ -10,6 +10,8 @@ ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 
 const STAGES = ['New', 'Contacted', 'Quoted', 'Won', 'Lost'];
+// Days a lead may wait in a stage, with no follow-up planned, before the CRM points it out. 0 means never.
+const LIMITS = ['New' => 1, 'Contacted' => 4, 'Quoted' => 7];
 const FIELD_MAX = ['name' => 100, 'company' => 120, 'email' => 254, 'phone' => 30, 'service' => 80, 'details' => 5000,
     'budget' => 60, 'timeline' => 60, 'reply_by' => 30, 'source' => 150, 'source_page' => 80];
 
@@ -60,7 +62,7 @@ function schema(): array {
             details TEXT NOT NULL, budget VARCHAR(60) NOT NULL DEFAULT "", timeline VARCHAR(60) NOT NULL DEFAULT "",
             reply_by VARCHAR(30) NOT NULL DEFAULT "", source VARCHAR(150) NOT NULL DEFAULT "", source_page VARCHAR(80) NOT NULL DEFAULT "",
             channel VARCHAR(20) NOT NULL DEFAULT "form", stage VARCHAR(20) NOT NULL DEFAULT "New", amount DECIMAL(12,2) NULL,
-            follow_up DATE NULL, import_hash CHAR(64) NULL UNIQUE, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL,
+            follow_up DATE NULL, stage_at DATETIME NULL, import_hash CHAR(64) NULL UNIQUE, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL,
             KEY created (created_at))' . $end,
         'crm_history' => 'CREATE TABLE IF NOT EXISTS crm_history (
             id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, lead_id INT UNSIGNED NOT NULL, kind VARCHAR(10) NOT NULL,
@@ -68,9 +70,28 @@ function schema(): array {
             CONSTRAINT crm_history_lead FOREIGN KEY (lead_id) REFERENCES crm_leads (id) ON DELETE CASCADE)' . $end,
         'crm_log' => 'CREATE TABLE IF NOT EXISTS crm_log (
             id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, author VARCHAR(100) NOT NULL DEFAULT "", body VARCHAR(255) NOT NULL, created_at DATETIME NOT NULL)' . $end,
+        'crm_settings' => 'CREATE TABLE IF NOT EXISTS crm_settings (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, k VARCHAR(40) NOT NULL UNIQUE, v TEXT NOT NULL)' . $end,
     ];
 }
 function install(): void { foreach (schema() as $sql) db()->exec($sql); }
+/** Brings a database made by an older version of the CRM up to date. Does nothing when it already is. */
+function upgrade(): void {
+    $has = fn(string $c) => (bool)q("SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'crm_leads' AND column_name = ?", [$c])->fetch();
+    if (!q("SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'crm_settings'")->fetch()) db()->exec(schema()['crm_settings']);
+    if ($has('stage_at')) return;
+    try {
+        db()->exec('ALTER TABLE crm_leads ADD COLUMN stage_at DATETIME NULL AFTER follow_up');
+    } catch (PDOException $e) {
+        if ($has('stage_at')) return;   // another request added it a moment ago
+        throw $e;
+    }
+    q("UPDATE crm_leads l SET stage_at = (SELECT MAX(h.created_at) FROM crm_history h WHERE h.lead_id = l.id AND h.kind = 'change' AND h.body LIKE 'Moved from %')");
+}
+function limits(): array {
+    $saved = json_decode((string)q("SELECT v FROM crm_settings WHERE k = 'limits'")->fetchColumn(), true);
+    return array_merge(LIMITS, array_intersect_key(is_array($saved) ? $saved : [], LIMITS));
+}
 
 function now(): string { return date('Y-m-d H:i:s'); }
 function audit(string $body, string $author = ''): void {
@@ -187,7 +208,7 @@ function valid_date(string $d): bool {
     return $x && $x->format('Y-m-d') === $d;
 }
 function lead_out(array $r): array {
-    return ['id' => (int)$r['id'], 'amount' => $r['amount'] === null ? null : (float)$r['amount'], 'follow_up' => $r['follow_up'] ?? '']
+    return ['id' => (int)$r['id'], 'amount' => $r['amount'] === null ? null : (float)$r['amount'], 'follow_up' => $r['follow_up'] ?? '', 'stage_at' => $r['stage_at'] ?? $r['created_at']]
         + array_intersect_key($r, array_flip(['name', 'company', 'email', 'phone', 'service', 'details', 'budget', 'timeline', 'reply_by',
             'source', 'source_page', 'channel', 'stage', 'created_at']));
 }
@@ -210,7 +231,7 @@ function reply_json(array $out, int $status = 200): never {
 /* ---------- backup: leads and history as SQL that phpMyAdmin can import ---------- */
 function backup_sql(callable $write): void {
     $write("-- Zai Labs CRM backup, " . now() . "\n-- Restore: phpMyAdmin, choose the database, Import, choose this file.\nSET NAMES utf8mb4;\n");
-    foreach (['crm_leads', 'crm_history', 'crm_log'] as $t) {
+    foreach (['crm_leads', 'crm_history', 'crm_log', 'crm_settings'] as $t) {
         $write(schema()[$t] . ";\n");
         $last = 0;
         do {

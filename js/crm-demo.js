@@ -7,7 +7,7 @@
   'use strict';
   var root = document.getElementById('crmDemo');
   if (!root || !window.ZLCRM) return;
-  var STORE = 'zl-crm-demo';
+  var STORE = 'zl-crm-demo-2';
 
   function pad(n) { return ('0' + n).slice(-2); }
   function stamp(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':00'; }
@@ -30,18 +30,19 @@
     ['Om Prakash', '', 'Advanced Motion Graphics', 'Titles for a short film.', 'Under ₹50,000', 'Lost', 30000, null, 41, 'form'],
     ['Tara Singh', 'Singh Motors', 'Digital Marketing', 'Ads for our monthly service offer.', 'Not sure yet', 'Lost', null, null, 82, 'form'],
     ['Gopal Nair', 'Nair Textiles', 'Branding & Creative Design', 'A brochure for a trade fair.', 'Under ₹50,000', 'Won', 28000, null, 101, 'manual'],
-    ['Ritu Sharma', 'Ritu’s Kitchen Classes', 'Website Development', 'Online booking for weekend cooking classes.', '₹50,000 to ₹2 lakh', 'Contacted', null, 6, 8, 'form'],
+    ['Ritu Sharma', 'Ritu’s Kitchen Classes', 'Website Development', 'Online booking for weekend cooking classes.', '₹50,000 to ₹2 lakh', 'Contacted', null, null, 8, 'form'],
     ['Joel Mathew', 'Harbour Logistics', 'AI Solutions', 'We answer the same delivery questions all day and want to automate the replies.', '₹2 lakh to ₹5 lakh', 'Won', 210000, null, 125, 'form'],
     ['Farida Sheikh', 'Pearl Dental', 'Mobile App Development', 'Appointment reminders for our patients.', 'Not sure yet', 'Lost', 250000, null, 96, 'chat'],
     ['Vivek Chandra', 'Orbit Coaching', 'Long Form AI Films', 'A ten-minute film about the history of our city for our students.', '₹2 lakh to ₹5 lakh', 'Contacted', null, 1, 5, 'form']
   ];
   function fresh() {
-    var out = { next: SAMPLE.length + 1, leads: [], history: {} };
+    var out = { next: SAMPLE.length + 1, leads: [], history: {}, limits: { New: 1, Contacted: 4, Quoted: 7 } };
     SAMPLE.forEach(function (s, i) {
       var id = SAMPLE.length - i, t = ago(s[8], 9 + i % 9, (i * 17) % 60);
       out.leads.push({ id: id, name: s[0], company: s[1], email: s[0].toLowerCase().replace(/[^a-z]+/g, '.') + '@example.com', phone: '+91 00000 ' + (10000 + i * 137),
         service: s[2], details: s[3], budget: s[4], timeline: ['Within a month', 'No fixed date', 'In 1 to 3 months'][i % 3], reply_by: ['WhatsApp', 'Email', 'Phone call'][i % 3],
-        source: ['google.com', '', 'instagram.com'][i % 3], source_page: s[9] === 'manual' ? '' : 'contact.html', channel: s[9], stage: s[5], amount: s[6], follow_up: s[7] === null ? '' : day(s[7]), created_at: t });
+        source: s[9] === 'manual' ? 'Referral' : ['google.com', '', 'instagram.com', 'Referral'][i % 4], source_page: s[9] === 'manual' ? '' : 'contact.html', channel: s[9], stage: s[5], amount: s[6], follow_up: s[7] === null ? '' : day(s[7]),
+        stage_at: s[5] === 'New' ? t : ago(Math.floor(s[8] * 0.7), 10, 0), created_at: t });
       var h = out.history[id] = [];
       if (s[5] !== 'New') h.unshift({ kind: 'change', body: 'Moved from New to Contacted', author: 'Demo user', created_at: t });
       if (s[5] === 'Quoted' || s[5] === 'Won') h.unshift({ kind: 'note', body: 'Called and agreed the scope. They would like to see a sample first.', author: 'Demo user', created_at: t });
@@ -64,7 +65,7 @@
   function nice(s) { var p = s.split('-'); return new Date(+p[0], p[1] - 1, +p[2]).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
   function create(v, channel, note) {
     var l = Object.assign({ company: '', email: '', phone: '', service: '', details: '', budget: '', timeline: '', reply_by: '', source: '', source_page: '' }, v,
-      { id: db.next++, channel: channel, stage: 'New', amount: null, follow_up: '', created_at: stamp(new Date()) });
+      { id: db.next++, channel: channel, stage: 'New', amount: null, follow_up: '', stage_at: stamp(new Date()), created_at: stamp(new Date()) });
     db.leads.unshift(l);
     db.history[l.id] = [];
     if (note) log(l.id, 'change', note);
@@ -72,7 +73,7 @@
   }
 
   var store = {
-    all: function () { return done({ leads: db.leads }); },
+    all: function () { return done({ leads: db.leads, limits: db.limits }); },
     history: function (id) { return done({ history: db.history[id] || [] }); },
     save: function (id, patch) {
       var l = find(id), edited = false;
@@ -80,6 +81,7 @@
         var v = patch[k], old = l[k];
         if (v === old) return;
         l[k] = v;
+        if (k === 'stage') l.stage_at = stamp(new Date());
         if (k === 'stage') log(id, 'change', 'Moved from ' + old + ' to ' + v);
         else if (k === 'amount') log(id, 'change', v == null ? 'Quote removed' : 'Quote set to ₹' + v.toLocaleString('en-IN'));
         else if (k === 'follow_up') log(id, 'change', v ? 'Follow-up set for ' + nice(v) : 'Follow-up cleared');
@@ -90,6 +92,7 @@
     },
     add: function (v) { return done({ lead: create(v, 'manual', 'Added by hand') }); },
     note: function (id, body) { log(id, 'note', body); return done({ history: db.history[id] }); },
+    limits: function (days) { db.limits = days; return done({ limits: days }); },
     remove: function (id) {
       db.leads = db.leads.filter(function (l) { return l.id !== id; });
       delete db.history[id];

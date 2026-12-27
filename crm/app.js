@@ -25,6 +25,7 @@
     save: function (id, patch) { return call('save', { id: id, patch: patch }); },
     add: function (lead) { return call('add', lead); },
     note: function (id, body) { return call('note', { id: id, body: body }); },
+    limits: function (days) { return call('limits', days); },
     remove: function (id) { return call('delete', { id: id }); }
   };
 

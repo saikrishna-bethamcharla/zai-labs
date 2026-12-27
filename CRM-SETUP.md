@@ -92,6 +92,19 @@ const ZL_SHEET = '';
 
 The `?v=` number on `enquiry.js` must go up in every page at the same time, so that browsers load the new file. Update the privacy page too, because it mentions the Google Sheet.
 
+## Seeing where enquiries come from
+
+The CRM records whether a visitor came from Google, Instagram and so on. Apps often hide this, so add the source to links you share:
+
+- Instagram bio: `https://zailabs.co.in/?utm_source=instagram`
+- WhatsApp status: `https://zailabs.co.in/?utm_source=whatsapp`
+
+Results are in Reports, under "Where your customers come from".
+
+## Updating the CRM later
+
+Download a backup from Settings first, then upload the new zip. The database updates itself the next time you open the CRM.
+
 ## If you lose your password or your phone
 
 - **Lost phone (only with two-step on):** sign in with your password and one recovery code.

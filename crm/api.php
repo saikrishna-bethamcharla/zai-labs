@@ -14,6 +14,7 @@ if (!config()) reply_json(['ok' => false, 'error' => 'The CRM is not set up yet.
 start_session();
 $me = current_user();
 if (!$me) reply_json(['ok' => false, 'error' => 'Please sign in again.', 'signin' => true], 401);
+upgrade();
 
 $do = (string)($_GET['do'] ?? '');
 $post = $_SERVER['REQUEST_METHOD'] === 'POST';
@@ -34,7 +35,7 @@ function note_change(int $id, string $kind, string $body, string $author): void 
 if (!$post) {
     if ($do === 'all') {
         $rows = q('SELECT * FROM crm_leads ORDER BY created_at DESC, id DESC LIMIT 10000')->fetchAll();
-        reply_json(['ok' => true, 'leads' => array_map('lead_out', $rows)]);
+        reply_json(['ok' => true, 'leads' => array_map('lead_out', $rows), 'limits' => limits()]);
     }
     if ($do === 'history') reply_json(['ok' => true, 'history' => history((int)($_GET['id'] ?? 0))]);
     if ($do === 'backup') {
@@ -53,7 +54,7 @@ if (strlen($raw) > 3000000) fail('That is too much at once.', 413);
 $in = json_decode($raw, true);
 if (!is_array($in)) fail('Unknown request.', 400);
 
-const EDITABLE = ['name', 'company', 'email', 'phone', 'service', 'details', 'budget', 'timeline'];
+const EDITABLE = ['name', 'company', 'email', 'phone', 'service', 'details', 'budget', 'timeline', 'source'];
 
 switch ($do) {
     case 'add':
@@ -79,7 +80,7 @@ switch ($do) {
         }
         if (array_key_exists('stage', $patch)) {
             if (!in_array($patch['stage'], STAGES, true)) fail('Choose a stage from the list.');
-            if ($patch['stage'] !== $old['stage']) { $set['stage'] = $patch['stage']; $notes[] = 'Moved from ' . $old['stage'] . ' to ' . $patch['stage']; }
+            if ($patch['stage'] !== $old['stage']) { $set['stage'] = $patch['stage']; $set['stage_at'] = now(); $notes[] = 'Moved from ' . $old['stage'] . ' to ' . $patch['stage']; }
         }
         if (array_key_exists('amount', $patch)) {
             $a = $patch['amount'];
@@ -135,12 +136,22 @@ switch ($do) {
             if ($f['name'] === '') $f['name'] = $f['email'];
             $hash = hash('sha256', json_encode([$when, mb_strtolower($f['email']), $f['name'], $f['phone'], $f['details']]));
             if (q('SELECT 1 FROM crm_leads WHERE import_hash = ?', [$hash])->fetch()) { $same++; continue; }
-            insert_lead($f + ['channel' => 'import', 'stage' => $stage, 'created_at' => $when ?: now(), 'import_hash' => $hash]);
+            insert_lead($f + ['channel' => 'import', 'stage' => $stage, 'stage_at' => now(), 'created_at' => $when ?: now(), 'import_hash' => $hash]);
             $added++;
         }
         audit("Imported $added leads", $me['name']);
         db()->commit();
         reply_json(['ok' => true, 'added' => $added, 'same' => $same, 'bad' => $bad]);
+
+    case 'limits':
+        $new = [];
+        foreach (array_keys(LIMITS) as $s) {
+            $d = $in[$s] ?? null;
+            if (!is_int($d) || $d < 0 || $d > 365) fail('Enter whole days, from 0 to 365.');
+            $new[$s] = $d;
+        }
+        q("INSERT INTO crm_settings (k, v) VALUES ('limits', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)", [json_encode($new)]);
+        reply_json(['ok' => true, 'limits' => limits()]);
 
     case 'password':
         if (!allow('pw:' . $me['id'], 5, 15)) fail('Too many tries. Wait 15 minutes.', 429);

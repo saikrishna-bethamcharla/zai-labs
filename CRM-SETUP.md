@@ -34,9 +34,9 @@ return [
     // or two-step sign-in and recovery codes stop working.
     'secret' => 'PUT YOUR LONG RANDOM SECRET HERE',
 
-    // Ask for a code from your phone at sign-in. With false, anyone who gets
-    // your password can open every customer's details.
-    'two_step' => true,
+    // false: email and password are enough to sign in.
+    // true: also ask for a code from your phone, which is safer.
+    'two_step' => false,
 
     // Where to email you about new enquiries. Leave notify_to empty for no emails.
     'notify_to' => '',
@@ -53,10 +53,11 @@ Never send this file to anyone, put it in GitHub, or paste it into a chat.
 
 1. Open `https://zailabs.co.in/crm/`.
 2. Enter the secret from the settings file, your name, email and a new password.
-3. Sign in and add the setup key to an authenticator app, such as Google Authenticator.
-4. Save the 8 recovery codes somewhere safe.
+3. Sign in.
 
-With `'two_step' => false`, steps 3 and 4 are skipped. If you switch it on later, the CRM asks you to set it up at your next sign-in.
+The password is the only thing protecting your customers' details, so make it long and use it nowhere else. A password manager can create one.
+
+To add two-step sign-in later, set `'two_step' => true`. At your next sign-in, the CRM shows a key to add to an authenticator app and 8 recovery codes to save.
 
 ## 5. Bring in your old enquiries
 
@@ -93,5 +94,5 @@ The `?v=` number on `enquiry.js` must go up in every page at the same time, so t
 
 ## If you lose your password or your phone
 
-- **Lost phone:** sign in with your password and one recovery code.
+- **Lost phone (only with two-step on):** sign in with your password and one recovery code.
 - **Lost password, or no codes left:** set `'allow_reset' => true` in the settings file, then open `/crm/`. Enter the secret, your email and a new password. Set it back to `false` straight away.

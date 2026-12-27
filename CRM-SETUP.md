@@ -34,6 +34,10 @@ return [
     // or two-step sign-in and recovery codes stop working.
     'secret' => 'PUT YOUR LONG RANDOM SECRET HERE',
 
+    // Ask for a code from your phone at sign-in. With false, anyone who gets
+    // your password can open every customer's details.
+    'two_step' => true,
+
     // Where to email you about new enquiries. Leave notify_to empty for no emails.
     'notify_to' => '',
     'notify_from' => 'no-reply@zailabs.co.in',
@@ -51,6 +55,8 @@ Never send this file to anyone, put it in GitHub, or paste it into a chat.
 2. Enter the secret from the settings file, your name, email and a new password.
 3. Sign in and add the setup key to an authenticator app, such as Google Authenticator.
 4. Save the 8 recovery codes somewhere safe.
+
+With `'two_step' => false`, steps 3 and 4 are skipped. If you switch it on later, the CRM asks you to set it up at your next sign-in.
 
 ## 5. Bring in your old enquiries
 

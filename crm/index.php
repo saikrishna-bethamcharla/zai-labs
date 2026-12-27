@@ -117,6 +117,14 @@ if ($me) {
 if (!empty($_SESSION['pending'])) {
     $u = q('SELECT * FROM crm_users WHERE id = ?', [$_SESSION['pending']])->fetch();
     if (!$u || ($posted && $step === 'cancel')) { sign_out(); go(); }
+    // The password was right. With 'two_step' => false in the settings file, that is enough.
+    if ((config()['two_step'] ?? true) === false) {
+        forget('login:' . $u['email'] . ip());
+        forget('login:' . $u['email']);
+        sign_in($u);
+        audit('Signed in without two-step', $u['name']);
+        go();
+    }
     $code = strtoupper(preg_replace('/[\s-]/', '', input('code')));
 
     if ($u['totp'] === null) {

@@ -6,11 +6,11 @@
   if (!stage) return;
 
   var GROUPS = {
-    tech: { color: [56, 182, 255], deep: [18, 58, 122], name: 'AI and software' },
-    film: { color: [255, 116, 72], deep: [104, 32, 78], name: 'Films and video' },
-    brand: { color: [64, 236, 164], deep: [10, 78, 84], name: 'Brand and marketing' },
-    media: { color: [176, 136, 255], deep: [60, 40, 128], name: 'Our channels' },
-    work: { color: [236, 241, 255], deep: [62, 74, 112], name: 'Our work' },
+    tech: { color: [116, 190, 236], light: [92, 184, 232], name: 'AI and software' },
+    film: { color: [240, 160, 122], light: [242, 150, 112], name: 'Films and video' },
+    brand: { color: [140, 208, 172], light: [112, 196, 158], name: 'Brand and marketing' },
+    media: { color: [226, 202, 142], light: [228, 192, 108], name: 'Our channels' },
+    work: { color: [164, 176, 196], light: [168, 178, 196], name: 'Our work' },
     core: { color: [241, 245, 249], name: 'Hyderabad, India' }
   };
   // Direction of each item on the globe, in degrees: [longitude, latitude].
@@ -103,6 +103,10 @@
     ['aura', 'Aura Organics', [205, -50], 'Logo, brand identity and packaging for a five-product wellness range.', 'aura-organics.html', 'Read the case study']
   ].forEach(function (p) { ITEMS.push({ id: p[0], g: 'work', t: p[1], at: p[2], d: p[3], url: p[4], cta: p[5], to: [] }); });
 
+  // Preview only: ?look=light shows the same map on white.
+  var light = new URLSearchParams(location.search).get('look') === 'light', BACK = light ? [255, 255, 255] : [3, 6, 13];
+  if (light) { stage.parentNode.classList.add('is-light'); Object.keys(GROUPS).forEach(function (k) { if (GROUPS[k].light) GROUPS[k].color = GROUPS[k].light; }); }
+
   var root = document.documentElement, RAD = Math.PI / 180;
   var canvas = stage.querySelector('canvas'), ctx = canvas.getContext('2d');
   var layer = stage.querySelector('.ex-items'), panel = stage.querySelector('.ex-panel'), pauseBtn = stage.querySelector('.ex-pause');
@@ -116,7 +120,7 @@
     n.r = n.g === 'core' ? 0 : n.hub ? .52 : 1;
     n.x = n.r * Math.cos(b) * Math.sin(a); n.y = -n.r * Math.sin(b); n.z = n.r * Math.cos(b) * Math.cos(a);
     n.hx = n.x; n.hy = n.y; n.hz = n.z;
-    n.size = n.g === 'core' ? 25 : n.hub ? 16 : n.svc ? 12.5 : n.offer ? 7 : 8.5;
+    n.size = n.g === 'core' ? 27 : n.hub ? 17 : n.svc ? 14 : n.offer ? 8.5 : 10;
     n.glow = 1; n.shown = false;
     var btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'ex-item' + (n.hub || n.g === 'core' ? ' is-hub' : n.svc ? ' is-svc' : '');
@@ -157,9 +161,9 @@
     specks.push({ x: rr * q * Math.sin(v), y: rr * u, z: rr * q * Math.cos(v), s: .5 + Math.random() * 1.1 });
   }
 
-  var W = 0, H = 0, R = 0, wide = 1, small = false;
+  var title = null, W = 0, H = 0, R = 0, wide = 1, small = false;
   var yaw = .35, pitch = -.12, spin = 0, goalYaw = null, goalPitch = 0, zoom = 1, cx = 0, cy = 0, fresh = true;
-  var hot = null, picked = null, opener = null, drag = null, moved = false, started = 0, last = 0, tick = 0, raf = 0, onScreen = true;
+  var leanX = 0, leanY = 0, wantX = 0, wantY = 0, hot = null, picked = null, opener = null, drag = null, moved = false, started = 0, last = 0, tick = 0, raf = 0, onScreen = true;
 
   function still() { return calm.matches || root.classList.contains('motion-paused'); }
 
@@ -168,7 +172,9 @@
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     wide = small ? .82 : Math.max(1, Math.min(1.26, W / H * .8));
-    R = Math.min(H * (small ? .3 : .345), W * .345 / wide);
+    R = Math.min(H * (small ? .3 : .355), W * (small ? .37 : .36) / wide);
+    var hb = document.querySelector('.ex-top p').getBoundingClientRect(), hs = stage.getBoundingClientRect();
+    title = { l: 0, t: 0, r: hb.right - hs.left + 12, b: hb.bottom - hs.top + 12 };
     ITEMS.forEach(function (n) { n.lw = n.label.offsetWidth; n.lh = n.label.offsetHeight; });
     fresh = true; wake();
   }
@@ -183,9 +189,9 @@
 
   var out = {};
   function project(x, y, z) {
-    var c = Math.cos(yaw), d = Math.sin(yaw), x1 = x * c + z * d, z1 = z * c - x * d;
-    var e = Math.cos(pitch), f = Math.sin(pitch), y2 = y * e - z1 * f, z2 = y * f + z1 * e;
-    var k = 2.5 / (2.5 - z2);
+    var c = Math.cos(yaw + leanX), d = Math.sin(yaw + leanX), x1 = x * c + z * d, z1 = z * c - x * d;
+    var e = Math.cos(pitch + leanY), f = Math.sin(pitch + leanY), y2 = y * e - z1 * f, z2 = y * f + z1 * e;
+    var k = 2.05 / (2.05 - z2);
     out.x = cx + x1 * k * R * wide * zoom; out.y = cy + y2 * k * R * zoom; out.k = k; out.z = z2;
     return out;
   }
@@ -206,12 +212,14 @@
       if (Math.abs(goalYaw - yaw) < .002 && !picked) goalYaw = null;
     } else if (!drag) {
       yaw += spin * dt; spin *= Math.exp(-dt * 2.6);
-      if (!quiet && !hot && !picked) yaw += dt * .09;
+      if (!quiet && !hot && !picked) yaw += dt * (.075 + 1.5 * Math.pow(Math.max(0, 1 - age / 2.6), 2));
     }
+    var lf = quiet ? 1 : 1 - Math.exp(-dt * 2.4), still2 = quiet || picked || drag;
+    leanX += ((still2 ? 0 : wantX) - leanX) * lf; leanY += ((still2 ? 0 : wantY) - leanY) * lf;
     // Make room for the panel.
     var open = !!picked;
     var tz = !open ? 1 : (picked.hub ? 1.18 : picked.r ? 1.32 : 1.05) * (small ? .85 : 1);
-    var tx = W / 2 - (open && !small ? Math.min(200, W * .16) : 0);
+    var tx = W / 2 + (open || W < 1100 ? 0 : W * .035) - (open && !small ? Math.min(200, W * .16) : 0);
     var ty = H * .5 - (open && small ? H * .22 : 0);
     if (open && picked.r) {
       // Fly towards the item: bring it most of the way to the middle.
@@ -227,14 +235,14 @@
     for (i = 0; i < specks.length; i++) {
       p = project(specks[i].x, specks[i].y, specks[i].z);
       a = (.08 + .22 * (p.z + 1.9) / 3.8) * ease(age / 1.5);
-      ctx.fillStyle = 'rgba(148,190,230,' + a.toFixed(3) + ')';
+      ctx.fillStyle = (light ? 'rgba(120,140,170,' : 'rgba(170,190,215,') + (a * .8).toFixed(3) + ')';
       ctx.fillRect(p.x, p.y, specks[i].s * p.k, specks[i].s * p.k);
     }
 
     var focus = hot || picked;
     for (i = 0; i < ITEMS.length; i++) {
       n = ITEMS[i];
-      var grow = ease((age - n.r * .3 - i * .009) / 1.3);
+      var grow = ease((age - n.r * .25 - i * .008) / 1.9);
       p = project(n.x * grow, n.y * grow, n.z * grow);
       n.sx = p.x; n.sy = p.y; n.k = p.k; n.depth = p.z; n.grow = grow;
       var lit = !focus || n === focus || n === picked || focus.near.indexOf(n) > -1;
@@ -246,19 +254,19 @@
     var linkIn = ease((age - .9) / 1.4);
     for (i = 0; i < links.length; i++) {
       var l = links[i], A = l.a, B = l.b, on = focus && (A === focus || B === focus);
-      l.glow += ((on ? .85 : focus ? .07 : .3) - l.glow) * (quiet ? 1 : Math.min(1, dt * 9));
+      l.glow += ((on ? .85 : focus ? .04 : .17) - l.glow) * (quiet ? 1 : Math.min(1, dt * 9));
       p = project(l.mx, l.my, l.mz);
       // Bend point for a curve that passes through the middle of the link.
       var qx = 2 * p.x - (A.sx + B.sx) / 2, qy = 2 * p.y - (A.sy + B.sy) / 2;
       var depth = on ? 1 : .3 + .7 * Math.max(0, Math.min(1, (p.z + 1) / 2));
-      ctx.strokeStyle = rgba(GROUPS[(A.g === 'core' ? B : A).g].color, l.glow * depth * linkIn); ctx.lineWidth = on ? 1 : .8;
+      ctx.strokeStyle = rgba(light ? [40, 52, 72] : [196, 210, 230], l.glow * depth * linkIn); ctx.lineWidth = on ? 1 : .8;
       ctx.beginPath(); ctx.moveTo(A.sx, A.sy); ctx.quadraticCurveTo(qx, qy, B.sx, B.sy); ctx.stroke();
       if (quiet || !on) continue;
       for (var j = 0; j < 4; j++) {
         var t = (now / 4200 + l.off + j / 4) % 1; if (B === focus) t = 1 - t;
         var o = 1 - t, dx = o * o * A.sx + 2 * o * t * qx + t * t * B.sx, dy = o * o * A.sy + 2 * o * t * qy + t * t * B.sy;
-        ctx.fillStyle = 'rgba(255,255,255,' + l.glow.toFixed(2) + ')';
-        ctx.beginPath(); ctx.arc(dx, dy, 1.7, 0, 6.283); ctx.fill();
+        ctx.fillStyle = (light ? 'rgba(20,28,40,' : 'rgba(255,255,255,') + l.glow.toFixed(2) + ')';
+        ctx.beginPath(); ctx.arc(dx, dy, 1.6, 0, 6.283); ctx.fill();
       }
     }
 
@@ -268,28 +276,34 @@
       n = order[i];
       var near = Math.max(0, Math.min(1, (n.depth + 1) / 2)), c = GROUPS[n.g].color;
       var rad = Math.max(.1, n.size * n.k * (small ? .6 : .92) * (.6 + .4 * zoom) * (n === focus ? 1.12 : 1) * Math.min(1, n.grow * 1.2));
-      a = Math.max(n === focus || n === picked ? 1 : focus && n.lit ? .85 : n.hub ? .7 : 0, Math.pow(near, 1.6)); n.rad = rad;
+      var strong = n === focus || n === picked ? 1 : focus && n.lit ? .9 : n.hub ? .55 : 0;
+      a = Math.max(strong, .09 + .91 * Math.pow(near, 1.9)); n.rad = rad;
       if (n.g === 'core') {
         ctx.globalAlpha = Math.max(.35, n.glow) * Math.min(1, n.grow * 2);
-        ctx.fillStyle = '#060c16'; ctx.beginPath(); ctx.arc(n.sx, n.sy, rad, 0, 6.283); ctx.fill();
-        ctx.strokeStyle = 'rgba(148,190,230,.55)'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = light ? '#fff' : '#060a12'; ctx.beginPath(); ctx.arc(n.sx, n.sy, rad, 0, 6.283); ctx.fill();
+        ctx.strokeStyle = light ? 'rgba(40,52,72,.3)' : 'rgba(196,210,230,.4)'; ctx.lineWidth = 1.2; ctx.stroke();
         if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, n.sx - rad * .66, n.sy - rad * .66, rad * 1.32, rad * 1.32);
         ctx.globalAlpha = 1;
       } else {
-        // Flat and solid. Far items sink into a deep shade of their own colour.
-        var show = n.glow * Math.min(1, n.grow * 2);
-        ctx.fillStyle = 'rgb(' + c.map(function (v, q) {
-          var deep = GROUPS[n.g].deep[q], tone = deep + (v - deep) * a, back = [3, 7, 18][q];
-          return Math.round(back + (tone - back) * show);
-        }).join(',') + ')';
+        // Flat and solid. Far items melt into the background and lose their edge, like a camera out of focus.
+        var show = n.glow * a * Math.min(1, n.grow * 2), soft = strong || light ? 0 : Math.max(0, .5 - near) * .9;
+        var haze = light ? 0 : (1 - a) * .62, fade = light ? show : show * (1 - a) * .55 + show, keep = Math.min(1, light ? show : Math.max(fade, n.glow * .16 * Math.min(1, n.grow * 2)));
+        // On dark, distance also cools the colour, so orange and gold never turn brown.
+        var tint = c.map(function (v, q) { v += ([92, 112, 156][q] - v) * haze; return Math.round(BACK[q] + (v - BACK[q]) * keep); }).join(',');
+        if (soft > .03) {
+          var g = ctx.createRadialGradient(n.sx, n.sy, rad * (1 - soft), n.sx, n.sy, rad * (1 + soft));
+          g.addColorStop(0, 'rgb(' + tint + ')'); g.addColorStop(1, 'rgba(' + tint + ',0)'); ctx.fillStyle = g; rad *= 1 + soft;
+        } else ctx.fillStyle = 'rgb(' + tint + ')';
         ctx.beginPath(); ctx.arc(n.sx, n.sy, rad, 0, 6.283); ctx.fill();
       }
       if (n === picked) { ctx.strokeStyle = rgba(c, .8); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(n.sx, n.sy, rad + 6, 0, 6.283); ctx.stroke(); }
       n.btn.style.transform = 'translate(' + n.sx.toFixed(1) + 'px,' + n.sy.toFixed(1) + 'px)';
       n.btn.style.zIndex = i + 1;
-      n.label.style.bottom = (22 + rad + 5).toFixed(1) + 'px';
+      var big = Math.max(.72, Math.min(1.5, n.k * (.75 + .25 * zoom))) * (small ? .82 : 1); if (focus && n.lit) big = Math.max(big, small ? .9 : 1);
+      n.big = n === hot ? Math.max(big, 1) : big;
+      n.label.style.bottom = (22 + n.rad + 5).toFixed(1) + 'px'; n.label.style.transform = 'scale(' + n.big.toFixed(3) + ')';
       n.btn.style.pointerEvents = n.depth < -.35 && !(focus && n.lit) ? 'none' : '';
-      if (n.shown) n.label.style.opacity = (focus ? 1 : .35 + .65 * near).toFixed(2);
+      if (n.shown) n.label.style.opacity = (focus ? 1 : .22 + .78 * Math.pow(near, 1.4)).toFixed(2);
     }
     if (tick++ % 5 === 0) labels(focus, age);
     if (!quiet || goalYaw !== null && Math.abs(goalYaw - yaw) > .002 || drag || tick < 12) wake();
@@ -298,16 +312,17 @@
   // Only show names that have room. The most important and nearest go first.
   function labels(focus, age) {
     var taken = [], list = ITEMS.slice();
+    if (!picked && W >= 1100) taken.push(title); // keep names off the heading
     ITEMS.forEach(function (n) {
       n.rank = (n === hot ? 90 : 0) + (n === picked ? 60 : 0) + (focus && n.lit ? 20 : 0) + (n.g === 'core' ? 9 : n.hub ? 5 : n.svc ? 2.4 : 0) + n.depth * 2 + (n.shown ? 1.2 : 0);
     });
     list.sort(function (a, b) { return b.rank - a.rank; });
     list.forEach(function (n) {
-      var x = n.sx - n.lw / 2 - 4, y = n.sy - n.rad - 6 - n.lh, r = { l: x, t: y, r: x + n.lw + 8, b: y + n.lh + 2 };
-      var ok = age > .9 && r.l > 0 && r.r < W && r.t > 0 && (focus ? n.lit : n.depth > -.12 || n.g === 'core') && !taken.some(function (q) { return r.l < q.r && r.r > q.l && r.t < q.b && r.b > q.t; });
+      var w = n.lw * n.big, h = n.lh * n.big, x = n.sx - w / 2 - 3, y = n.sy - n.rad - 5 - h, r = { l: x, t: y, r: x + w + 6, b: y + h };
+      var ok = age > 1.5 && r.l > 0 && r.r < W && r.t > 0 && (focus ? n.lit : n.depth > -.45 || n.g === 'core') && !taken.some(function (q) { return r.l < q.r && r.r > q.l && r.t < q.b && r.b > q.t; });
       // A nearer dot sitting on the name also hides it.
-      if (ok && !focus) ok = !ITEMS.some(function (m) { return m !== n && m.rad > 6 && m.sx + m.rad > r.l && m.sx - m.rad < r.r && m.sy + m.rad > r.t && m.sy - m.rad < r.b; });
-      if (n === hot && age > .9) ok = true;
+      if (ok && !focus) ok = !ITEMS.some(function (m) { return m !== n && m.rad > 9 && m.depth > n.depth && m.sx + m.rad > r.l && m.sx - m.rad < r.r && m.sy + m.rad > r.t && m.sy - m.rad < r.b; });
+      if (n === hot && age > 1.5) ok = true;
       if (ok) taken.push(r);
       if (ok !== n.shown) { n.shown = ok; n.btn.classList.toggle('named', ok); if (!ok) n.label.style.opacity = 0; }
     });
@@ -363,6 +378,14 @@
     else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
   });
+
+  /* ---------- a slight lean towards the mouse ---------- */
+  stage.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var b = stage.getBoundingClientRect();
+    wantX = ((e.clientX - b.left) / W - .5) * .22; wantY = -((e.clientY - b.top) / H - .5) * .16;
+  });
+  stage.addEventListener('pointerleave', function () { wantX = wantY = 0; });
 
   /* ---------- turning by hand ---------- */
   stage.addEventListener('pointerdown', function (e) {

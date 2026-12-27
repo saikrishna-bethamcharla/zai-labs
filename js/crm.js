@@ -57,7 +57,7 @@ window.ZLCRM = function (root, store, opts) {
   var nav = put(bar, el('div', 'crm-tabs'));
   nav.setAttribute('role', 'group');
   nav.setAttribute('aria-label', 'Screens');
-  var TABS = [['today', 'Today'], ['leads', 'Leads'], ['reports', 'Reports']].concat(opts.tools ? [['tools', 'Settings']] : []);
+  var TABS = [['today', 'Today'], ['leads', 'Leads'], ['reports', 'Reports']].concat([['tools', 'Settings']]);
   var tabs = TABS.map(function (t) {
     var b = put(nav, button('', t[1], function () { view = t[0]; openLead(0); }));
     b.dataset.view = t[0];
@@ -447,7 +447,23 @@ window.ZLCRM = function (root, store, opts) {
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
     tell(list.length + ' leads exported');
   }
-  function toolsView() { opts.tools({ main: main, el: el, put: put, button: button, select: select, tell: tell, failed: failed, refresh: refresh, today: today }); }
+  function toolsView() {
+    var look = put(main, el('section', 'crm-block'));
+    put(look, el('h2', '', 'Appearance')).id = 'crm-look';
+    var set = put(look, el('div', 'crm-theme'));
+    set.setAttribute('role', 'radiogroup');
+    set.setAttribute('aria-labelledby', 'crm-look');
+    [['light', 'Light'], ['dark', 'Dark'], ['device', 'Match this device']].forEach(function (x) {
+      var lab = put(set, el('label')), i = put(lab, el('input'));
+      i.type = 'radio';
+      i.name = 'crm-theme';
+      i.value = x[0];
+      i.checked = window.ZLCRMTheme.get() === x[0];
+      i.addEventListener('change', function () { window.ZLCRMTheme.set(x[0]); });
+      put(lab, el('span', '', x[1]));
+    });
+    if (opts.tools) opts.tools({ main: main, el: el, put: put, button: button, select: select, tell: tell, failed: failed, refresh: refresh, today: today });
+  }
 
   function refresh(id) {
     return store.all().then(function (r) {

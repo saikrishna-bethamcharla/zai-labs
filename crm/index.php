@@ -4,7 +4,7 @@ declare(strict_types=1);
 define('ZL_CRM', 1);
 require __DIR__ . '/lib/boot.php';
 
-const VER = '20270102';
+const VER = '20270103';
 headers_private();
 header('Content-Type: text/html; charset=UTF-8');
 
@@ -16,7 +16,7 @@ function page(string $title, string $body, bool $app = false): never {
         . ($app ? '<meta name="csrf" content="' . h($_SESSION['csrf']) . '">' : '')
         . '<link rel="icon" href="../assets/favicon-32.png" sizes="32x32"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
         . '<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">'
-        . '<link rel="stylesheet" href="../css/crm.css?v=' . $v . '"></head><body class="crm-page">' . $body
+        . '<link rel="stylesheet" href="../css/crm.css?v=' . $v . '"><script src="../js/crm-theme.js?v=' . $v . '"></script></head><body class="crm-page">' . $body
         . ($app ? '<script src="../js/crm.js?v=' . $v . '"></script><script src="app.js?v=' . $v . '"></script>' : '') . '</body></html>';
     exit;
 }

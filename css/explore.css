@@ -55,16 +55,3 @@
   .ex-panel h2 { font-size: 1.4rem; }
   @keyframes ex-in { from { opacity: 0; transform: translateY(28px); } }
 }
-
-/* The same map on white (preview only, ?look=light) */
-.ex-hero.is-light { background: #fff; }
-.is-light .ex-top h1 { color: #10182a; }
-.is-light .ex-top p, .is-light .ex-panel p { color: #475569; }
-.is-light .ex-item span { color: #28344a; text-shadow: 0 0 2px #fff, 0 0 4px #fff, 0 0 6px #fff; }
-.is-light .ex-item:focus-visible, .is-light .ex-panel :focus-visible, .is-light .ex-pause:focus-visible { outline-color: #0b6fb8; }
-.is-light .ex-pause { color: #56647a; }
-.is-light .ex-pause:hover { color: #10182a; }
-.is-light .ex-panel { background: #fff; border-color: #dfe5ee; box-shadow: 0 24px 60px rgba(20, 40, 80, .12); color: #10182a; }
-.is-light .ex-panel .ex-group, .is-light .ex-near h3, .is-light .ex-icon { color: #475569; }
-.is-light .ex-icon:hover { background: #eef2f7; color: #10182a; }
-.is-light .ex-near button { border-color: #d3dbe6; color: #1c2739; }

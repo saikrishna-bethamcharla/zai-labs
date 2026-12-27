@@ -6,11 +6,11 @@
   if (!stage) return;
 
   var GROUPS = {
-    tech: { color: [116, 190, 236], light: [92, 184, 232], name: 'AI and software' },
-    film: { color: [240, 160, 122], light: [242, 150, 112], name: 'Films and video' },
-    brand: { color: [140, 208, 172], light: [112, 196, 158], name: 'Brand and marketing' },
-    media: { color: [226, 202, 142], light: [228, 192, 108], name: 'Our channels' },
-    work: { color: [164, 176, 196], light: [168, 178, 196], name: 'Our work' },
+    tech: { color: [116, 190, 236], name: 'AI and software' },
+    film: { color: [240, 160, 122], name: 'Films and video' },
+    brand: { color: [140, 208, 172], name: 'Brand and marketing' },
+    media: { color: [226, 202, 142], name: 'Our channels' },
+    work: { color: [164, 176, 196], name: 'Our work' },
     core: { color: [241, 245, 249], name: 'Hyderabad, India' }
   };
   // Direction of each item on the globe, in degrees: [longitude, latitude].
@@ -103,9 +103,7 @@
     ['aura', 'Aura Organics', [205, -50], 'Logo, brand identity and packaging for a five-product wellness range.', 'aura-organics.html', 'Read the case study']
   ].forEach(function (p) { ITEMS.push({ id: p[0], g: 'work', t: p[1], at: p[2], d: p[3], url: p[4], cta: p[5], to: [] }); });
 
-  // Preview only: ?look=light shows the same map on white.
-  var light = new URLSearchParams(location.search).get('look') === 'light', BACK = light ? [255, 255, 255] : [3, 6, 13];
-  if (light) { stage.parentNode.classList.add('is-light'); Object.keys(GROUPS).forEach(function (k) { if (GROUPS[k].light) GROUPS[k].color = GROUPS[k].light; }); }
+  var BACK = [3, 6, 13]; // page background
 
   var root = document.documentElement, RAD = Math.PI / 180;
   var canvas = stage.querySelector('canvas'), ctx = canvas.getContext('2d');
@@ -235,7 +233,7 @@
     for (i = 0; i < specks.length; i++) {
       p = project(specks[i].x, specks[i].y, specks[i].z);
       a = (.08 + .22 * (p.z + 1.9) / 3.8) * ease(age / 1.5);
-      ctx.fillStyle = (light ? 'rgba(120,140,170,' : 'rgba(170,190,215,') + (a * .8).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(170,190,215,' + (a * .8).toFixed(3) + ')';
       ctx.fillRect(p.x, p.y, specks[i].s * p.k, specks[i].s * p.k);
     }
 
@@ -259,13 +257,13 @@
       // Bend point for a curve that passes through the middle of the link.
       var qx = 2 * p.x - (A.sx + B.sx) / 2, qy = 2 * p.y - (A.sy + B.sy) / 2;
       var depth = on ? 1 : .3 + .7 * Math.max(0, Math.min(1, (p.z + 1) / 2));
-      ctx.strokeStyle = rgba(light ? [40, 52, 72] : [196, 210, 230], l.glow * depth * linkIn); ctx.lineWidth = on ? 1 : .8;
+      ctx.strokeStyle = rgba([196, 210, 230], l.glow * depth * linkIn); ctx.lineWidth = on ? 1 : .8;
       ctx.beginPath(); ctx.moveTo(A.sx, A.sy); ctx.quadraticCurveTo(qx, qy, B.sx, B.sy); ctx.stroke();
       if (quiet || !on) continue;
       for (var j = 0; j < 4; j++) {
         var t = (now / 4200 + l.off + j / 4) % 1; if (B === focus) t = 1 - t;
         var o = 1 - t, dx = o * o * A.sx + 2 * o * t * qx + t * t * B.sx, dy = o * o * A.sy + 2 * o * t * qy + t * t * B.sy;
-        ctx.fillStyle = (light ? 'rgba(20,28,40,' : 'rgba(255,255,255,') + l.glow.toFixed(2) + ')';
+        ctx.fillStyle = 'rgba(255,255,255,' + l.glow.toFixed(2) + ')';
         ctx.beginPath(); ctx.arc(dx, dy, 1.6, 0, 6.283); ctx.fill();
       }
     }
@@ -280,15 +278,15 @@
       a = Math.max(strong, .09 + .91 * Math.pow(near, 1.9)); n.rad = rad;
       if (n.g === 'core') {
         ctx.globalAlpha = Math.max(.35, n.glow) * Math.min(1, n.grow * 2);
-        ctx.fillStyle = light ? '#fff' : '#060a12'; ctx.beginPath(); ctx.arc(n.sx, n.sy, rad, 0, 6.283); ctx.fill();
-        ctx.strokeStyle = light ? 'rgba(40,52,72,.3)' : 'rgba(196,210,230,.4)'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = '#060a12'; ctx.beginPath(); ctx.arc(n.sx, n.sy, rad, 0, 6.283); ctx.fill();
+        ctx.strokeStyle = 'rgba(196,210,230,.4)'; ctx.lineWidth = 1.2; ctx.stroke();
         if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, n.sx - rad * .66, n.sy - rad * .66, rad * 1.32, rad * 1.32);
         ctx.globalAlpha = 1;
       } else {
         // Flat and solid. Far items melt into the background and lose their edge, like a camera out of focus.
-        var show = n.glow * a * Math.min(1, n.grow * 2), soft = strong || light ? 0 : Math.max(0, .5 - near) * .9;
-        var haze = light ? 0 : (1 - a) * .62, fade = light ? show : show * (1 - a) * .55 + show, keep = Math.min(1, light ? show : Math.max(fade, n.glow * .16 * Math.min(1, n.grow * 2)));
-        // On dark, distance also cools the colour, so orange and gold never turn brown.
+        var show = n.glow * a * Math.min(1, n.grow * 2), soft = strong ? 0 : Math.max(0, .5 - near) * .9;
+        var haze = (1 - a) * .62, keep = Math.min(1, Math.max(show * (1.55 - a * .55), n.glow * .16 * Math.min(1, n.grow * 2)));
+        // Distance also cools the colour, so orange and gold never turn brown.
         var tint = c.map(function (v, q) { v += ([92, 112, 156][q] - v) * haze; return Math.round(BACK[q] + (v - BACK[q]) * keep); }).join(',');
         if (soft > .03) {
           var g = ctx.createRadialGradient(n.sx, n.sy, rad * (1 - soft), n.sx, n.sy, rad * (1 + soft));

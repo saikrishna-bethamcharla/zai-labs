@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-27T03:13:31.142Z",
+        "reason": "Claude decided: Inter is the existing body font across the Zai Labs site (index.html font link); the CRM matches it"
+      }
+    ]
+  }
+}

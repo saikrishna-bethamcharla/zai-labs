@@ -42,6 +42,11 @@ ServerSignature Off
   RewriteCond %{THE_REQUEST} \s/index\.html[\s?] [NC]
   RewriteRule ^index\.html$ / [R=301,L]
 
+  # Pages that moved
+  RewriteRule ^ai-innovation\.html$ /ai-solutions.html [R=301,L]
+  RewriteCond %{QUERY_STRING} ^p=pranic-healing$
+  RewriteRule ^project\.html$ /pranic-healing.html? [R=301,L]
+
   # 4. Anything that is not a real file or folder -> the branded 404 page.
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d

@@ -14,7 +14,7 @@ header('Content-Type: text/html; charset=UTF-8');
   <meta name="description" content="That page does not exist. Browse Zai Labs — AI films, software, branding and digital marketing.">
   <meta name="robots" content="noindex, follow">
   <meta name="theme-color" content="#02040a">
-  <script src="/js/head.js?v=20270107"></script>
+  <script src="/js/head.js?v=20270108"></script>
   <!-- Google Analytics 4 -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z7P6HMKLRH"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,7 +39,7 @@ header('Content-Type: text/html; charset=UTF-8');
   <meta name="twitter:title" content="Page not found — Zai Labs">
   <meta name="twitter:description" content="That page does not exist. Browse Zai Labs — AI films, software, branding and digital marketing.">
   <meta name="twitter:image" content="https://zailabs.co.in/assets/og-image.jpg">
-  <link rel="stylesheet" href="/css/styles.css?v=20270107">
+  <link rel="stylesheet" href="/css/styles.css?v=20270108">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -56,7 +56,6 @@ header('Content-Type: text/html; charset=UTF-8');
         <a href="/about.html">About</a>
         <a href="/services.html">Services</a>
         <a href="/projects.html">Projects</a>
-        <a href="/ai-innovation.html">AI Innovation</a>
         <a href="/contact.html">Contact</a>
       </nav>
       <a href="/contact.html" class="btn btn-cta">Start a Project</a>
@@ -69,7 +68,6 @@ header('Content-Type: text/html; charset=UTF-8');
       <a href="/about.html">About</a>
       <a href="/services.html">Services</a>
       <a href="/projects.html">Projects</a>
-      <a href="/ai-innovation.html">AI Innovation</a>
       <a href="/contact.html">Contact</a>
       <a href="/contact.html" class="btn btn-primary">Start a Project</a>
     </div>
@@ -151,7 +149,6 @@ header('Content-Type: text/html; charset=UTF-8');
             <a href="about.html">About</a>
             <a href="services.html">Services</a>
             <a href="projects.html">Projects</a>
-            <a href="ai-innovation.html">AI Innovation</a>
             <a href="contact.html">Contact</a>
           </nav>
         </div>
@@ -178,14 +175,14 @@ header('Content-Type: text/html; charset=UTF-8');
       </div>
       <div class="footer-bottom">
         <p>© 2026 Zai Labs Private Limited · Hyderabad, India · All rights reserved.<br>CIN U62013TS2026PTC218803</p>
-        <p><a href="/privacy.html">Privacy policy</a></p>
+        <p><a href="/privacy.html">Privacy policy</a> · <a href="/terms.html">Terms</a></p>
         <p>Founded by Kishore Varma Rudhraraju</p>
       </div>
     </div>
   </footer>
 
-  <script src="/js/main.js?v=20270107"></script>
-  <script src="/js/enquiry.js?v=20270107"></script>
-  <script src="/js/assistant.js?v=20270107"></script>
+  <script src="/js/main.js?v=20270108"></script>
+  <script src="/js/enquiry.js?v=20270108"></script>
+  <script src="/js/assistant.js?v=20270108"></script>
 </body>
 </html>

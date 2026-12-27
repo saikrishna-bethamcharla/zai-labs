@@ -18,13 +18,14 @@ var ZL_REEL = {
 };
 var VASUDHA_CASE = {
   client: 'Vasudha Pharma Chem Limited',
-  badge: 'Enterprise Corporate Flagship',
+  badge: 'Corporate Website',
+  live: false,     // opens our copy, not the client's own address
   theme: 'sky',
   displayUrl: 'saikrishna-bethamcharla.github.io/vasudhapharma-green',
   tags: ['Global API & CDMO Flagship', 'Bilingual Engine (EN & HI)', 'Hyderabad, India', 'Statutory & ESG Hub'],
   period: 'Global API & CDMO Pharmaceutical Manufacturer · Hyderabad, India',
   channels: 'Enterprise Corporate Portal · Bilingual (English & Hindi) · ESG & Regulatory Compliance',
-  summary: 'Engineered a comprehensive corporate flagship portal for one of India’s premier pharmaceutical manufacturers. The platform delivers an enterprise digital experience with bilingual architecture (English and Hindi), specialized facility showcases across 5+ manufacturing units, detailed product classification (APIs, Intermediates, CMO/CDMO, Pellets), and an investor/governance documentation hub with integrated ESG sustainability reporting.',
+  summary: 'Engineered a comprehensive corporate flagship portal for a pharmaceutical manufacturer in Hyderabad. The platform delivers an enterprise digital experience with bilingual architecture (English and Hindi), specialized facility showcases across 5+ manufacturing units, detailed product classification (APIs, Intermediates, CMO/CDMO, Pellets), and an investor/governance documentation hub with integrated ESG sustainability reporting.',
   features: [
     {
       icon: 'globe',
@@ -59,7 +60,7 @@ var VASUDHA_CASE = {
   ],
   hero: { img: 'assets/vasudha-preview.webp', caption: 'Vasudha Pharma — Enterprise Corporate Flagship Portal' },
   link: 'https://saikrishna-bethamcharla.github.io/vasudhapharma-green/',
-  linkText: 'Visit Live Website',
+  linkText: 'Open the Website',
   hidePrimaryBtn: true,
   secondaryLink: 'https://wa.me/917895367999?text=' + encodeURIComponent('Hi Zai Labs, I saw the Vasudha Pharma website you built and I would like to enquire about a similar enterprise portal for my company.'),
   secondaryLinkText: 'Enquire for Similar Website',
@@ -126,7 +127,7 @@ var RASHMI_CASE = {
   tags: ['Holistic Health & Nature Cure', 'Five Elements Sanctuary', 'Doctor of Naturopathy', 'React & Lenis Momentum'],
   period: 'Holistic Health & Naturopathy Sanctuary · Global',
   channels: 'Bespoke Web Platform · Living Landscape Motion · Five Elements Architecture',
-  summary: 'Engineered an award-caliber digital sanctuary for Dr. Rashmi Katari (Doctor of Naturopathy) and Virupaksha Niramayata. Built with React 19 and Lenis momentum scrolling, the platform bridges holistic health, conscious parenting, and natural farming through kinetic masked reveals, an interactive Five Elements exploration journey, and an ambient living night-sky landscape canvas with starlight and campfire physics.',
+  summary: 'Built a wellness website for Dr. Rashmi Katari (Doctor of Naturopathy) and Virupaksha Niramayata. Built with React 19 and Lenis momentum scrolling, the platform bridges holistic health, conscious parenting, and natural farming through kinetic masked reveals, an interactive Five Elements exploration journey, and an ambient living night-sky landscape canvas with starlight and campfire physics.',
   features: [
     {
       icon: 'sparkles',
@@ -421,7 +422,7 @@ var ZL_PROJECTS = {
   'rashmi-katari': {
     label: 'Web · Holistic Sanctuary',
     title: 'Rashmi Katari — Virupaksha Niramayata',
-    blurb: 'Award-caliber digital sanctuary with kinetic typography reveals, living landscape motion art, and Five Elements wellness architecture.',
+    blurb: 'Wellness website with kinetic typography reveals, living landscape motion art, and Five Elements wellness architecture.',
     films: [],
     cases: [RASHMI_CASE]
   },
@@ -756,7 +757,7 @@ var ZL_SERVICES = {
               + '<div class="pd-browser-bar">'
               + '<div class="pd-browser-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>'
               + (k.link && k.isSite !== false
-                  ? '<a class="pd-browser-url is-link" href="' + esc(safeUrl(k.link)) + '" target="_blank" rel="noopener" title="Open official website: ' + esc(k.displayUrl || '') + '">'
+                  ? '<a class="pd-browser-url is-link" href="' + esc(safeUrl(k.link)) + '" target="_blank" rel="noopener" title="Open the website: ' + esc(k.displayUrl || '') + '">'
                     + '<svg class="lock-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>'
                     + '<span>' + esc(k.displayUrl || k.link) + '</span>'
                     + '<svg class="ext-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>'
@@ -764,12 +765,12 @@ var ZL_SERVICES = {
                   : '<div class="pd-browser-url">'
                     + '<span>' + esc(k.displayUrl || k.client) + '</span>'
                     + '</div>')
-              + (k.isSite === false ? '' : '<div class="pd-browser-status"><span class="pd-status-dot"></span><span>LIVE</span></div>')
+              + (k.isSite === false || k.live === false ? '' : '<div class="pd-browser-status"><span class="pd-status-dot"></span><span>LIVE</span></div>')
               + '</div>'
               + '<div class="pd-browser-viewport">'
               + '<img src="' + esc(k.hero.img) + '" alt="' + esc(k.hero.caption || k.client) + '" class="pd-browser-img" loading="lazy">'
               + '<div class="pd-browser-overlay">'
-              + (k.link && k.isSite !== false ? '<a class="pd-browser-zoom-btn" href="' + esc(k.link) + '" target="_blank" rel="noopener"><span>Visit Official Website</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg></a>' : '<span class="pd-browser-zoom-btn">View Preview</span>')
+              + (k.link && k.isSite !== false ? '<a class="pd-browser-zoom-btn" href="' + esc(k.link) + '" target="_blank" rel="noopener"><span>' + (k.live === false ? 'Open the Website' : 'Visit Official Website') + '</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg></a>' : '<span class="pd-browser-zoom-btn">View Preview</span>')
               + '</div>'
               + '</div>'
               + '</div>' : '')

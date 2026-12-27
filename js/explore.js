@@ -96,7 +96,7 @@
     ['crm-demo', 'CRM demo', [36, 78], 'The CRM we built for our own enquiries. Try it with made-up leads.', 'crm-demo.html', 'Try the CRM'],
     ['clinic-demo', 'Clinic booking demo', [40, -48], 'Book a visit in the patient app and watch it appear on the staff dashboard. Sample data only.', 'clinic-booking-demo.html', 'Try the booking app'],
     ['vasudha', 'Vasudha Pharma', [-44, -52], 'A company website in English and Hindi for Vasudha Pharma Chem.', 'vasudha-pharma.html', 'Read the case study'],
-    ['pranic', 'Pranic Healing', [0, -56], 'The website of the Pranic Healing AP and Telangana chapter, with courses and session booking.', 'project.html?p=pranic-healing', 'See the project'],
+    ['pranic', 'Pranic Healing', [0, -56], 'The website of the Pranic Healing AP and Telangana chapter, with courses and session booking.', 'pranic-healing.html', 'See the project'],
     ['neo-belva', 'Neo Belva', [180, 72], 'Kushi, a photorealistic AI character, and a brand film for a child development centre in Hyderabad.', 'neo-belva.html', 'Read the case study'],
     ['abacus', 'Abacus Campus', [106, -52], 'A promotional film that moves from pencil drawings to a real classroom.', 'project.html?p=abacus-campus', 'Watch the film'],
     ['door-1147', 'The Door at 11:47', [70, -46], 'A suspense-thriller micro-drama made with generative AI.', 'project.html?p=door-1147', 'Watch the trailer'],

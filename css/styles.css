@@ -4439,3 +4439,24 @@ main:focus { outline: none; }
   .zc-panel { left: 0; right: 0; bottom: 0; width: auto; height: 86vh; height: 86dvh; border-radius: 16px 16px 0 0; }
 }
 @media print { .zc-open, .zc-panel { display: none; } }
+
+/* AI video compared with a traditional shoot */
+.svc-compare { width: 100%; margin-top: 1.6rem; border-collapse: collapse; text-align: left; line-height: 1.6; }
+.svc-compare th, .svc-compare td { padding: 1rem 1.5rem 1rem 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+.svc-compare thead th { font-family: var(--font-d); font-size: 1.12rem; font-weight: 600; }
+.svc-compare tbody th { width: 20%; font-weight: 600; }
+.svc-compare td { width: 40%; color: #b6c2d2; }
+.svc-compare td:last-child { color: var(--text); }
+.svc-compare tr:last-child > * { border-bottom: 0; }
+.why-card a { color: var(--sky-soft); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 640px) {
+  .svc-compare, .svc-compare tbody { display: block; }
+  .svc-compare thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .svc-compare tr { display: block; padding: 1.1rem 0; border-bottom: 1px solid var(--border); }
+  .svc-compare th, .svc-compare td, .svc-compare tbody th { display: block; width: auto; padding: 0; border: 0; }
+  .svc-compare tbody th { font-family: var(--font-d); font-size: 1.12rem; }
+  .svc-compare td { margin-top: 0.5rem; }
+  .svc-compare td::before { display: block; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+  .svc-compare td:nth-child(2)::before { content: 'Traditional shoot'; }
+  .svc-compare td:nth-child(3)::before { content: 'Made with AI'; }
+}

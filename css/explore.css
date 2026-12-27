@@ -3,18 +3,19 @@
 .ex-top h1 { font-family: var(--font-d); font-size: clamp(2rem, 4.2vw, 3.1rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
 .ex-top p { max-width: 60ch; margin-top: .8rem; font-size: 1.05rem; line-height: 1.6; color: #b6c2d2; }
 
-.ex-stage { position: relative; overflow: hidden; height: clamp(460px, calc(100svh - 250px), 860px); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.ex-stage { position: relative; overflow: hidden; height: clamp(560px, calc(100svh - var(--header)), 980px); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .ex-stage.is-turning, .ex-stage.is-turning .ex-item { cursor: grabbing; }
 .ex-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ex-items { position: absolute; inset: 0; isolation: isolate; }
 
 .ex-item { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.ex-item span { position: absolute; left: 50%; translate: -50% 0; padding: 0 2px; font: 500 .84rem/1.3 var(--font-b); white-space: nowrap; opacity: 0; pointer-events: none; text-shadow: 0 1px 4px #02040a, 0 0 8px #02040a; transition: opacity .25s; }
+.ex-item span { position: absolute; left: 50%; translate: -50% 0; padding: 0 2px; width: max-content; max-width: 9.5em; text-align: center; font: 500 .7rem/1.3 var(--font-b); letter-spacing: .04em; text-transform: uppercase; opacity: 0; pointer-events: none; text-shadow: 0 0 2px #02040a, 0 0 4px #02040a, 0 0 6px #02040a; transition: opacity .35s; }
 .ex-item.named span { pointer-events: auto; }
-.ex-item.is-hub span { font: 600 1rem/1.3 var(--font-d); }
+.ex-item.is-svc span { font-size: .76rem; }
+.ex-item.is-hub span { font-size: .84rem; font-weight: 600; }
 .ex-item:focus-visible { outline: 2px solid var(--sky-soft); outline-offset: 2px; }
 
-.ex-pause { position: absolute; left: clamp(1rem, 4vw, 2.5rem); top: .4rem; z-index: 2; min-height: 44px; padding: 0 1rem; border: 1px solid var(--border-strong); border-radius: 999px; background: #060c16; color: #c9d4e2; font: 500 .84rem var(--font-b); cursor: pointer; }
+.ex-pause { position: absolute; left: 50%; bottom: 1.2rem; translate: -50% 0; z-index: 2; min-height: 44px; padding: 0 1rem; border: 1px solid var(--border-strong); border-radius: 999px; background: #060c16; color: #c9d4e2; font: 500 .84rem var(--font-b); cursor: pointer; }
 .ex-pause:hover { border-color: var(--sky); color: var(--text); }
 
 .ex-panel { position: absolute; z-index: 3; top: 50%; right: 5rem; translate: 0 -50%; width: min(350px, 38%); max-height: calc(100% - 2rem); overflow: auto; padding: 1rem 1.5rem 1.5rem; border: 1px solid var(--border-strong); border-radius: var(--r); background: #0a121e; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); cursor: auto; user-select: text; -webkit-user-select: text; animation: ex-in .5s var(--ease); scrollbar-color: #33445a transparent; }
@@ -36,13 +37,23 @@
 .ex-near button::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
 .ex-near button:hover { border-color: var(--c); }
 
+/* On a wide screen the heading sits in the empty corner beside the globe. */
+@media (min-width: 1100px) {
+  .ex-hero { position: relative; padding-top: var(--header); }
+  .ex-top { position: absolute; z-index: 2; top: calc(var(--header) + 2.4rem); left: 0; right: 0; padding: 0; pointer-events: none; transition: opacity .4s; }
+  .ex-open .ex-top { opacity: 0; }
+  .ex-top h1 { max-width: 9ch; font-size: 2.5rem; }
+  .ex-top p { max-width: 15rem; font-size: 1rem; }
+}
+
 @media (max-width: 759px) {
   .ex-top { padding-top: calc(var(--header) + 1.2rem); }
   /* The floating buttons would cover the panel */
   .ex-open .zc-open, .ex-open .wa-float, .ex-open .scroll-top { visibility: hidden; }
   .ex-stage { height: clamp(520px, calc(100svh - 150px), 720px); }
-  .ex-item span { font-size: .78rem; }
-  .ex-item.is-hub span { font-size: .9rem; }
+  .ex-pause { left: 59%; }
+  .ex-item span, .ex-item.is-svc span { font-size: .66rem; }
+  .ex-item.is-hub span { font-size: .74rem; }
   .ex-panel { top: auto; bottom: .8rem; left: .8rem; right: .8rem; translate: none; width: auto; max-height: 56%; padding: .5rem 1.2rem 1.2rem; }
   .ex-panel h2 { font-size: 1.4rem; }
   @keyframes ex-in { from { opacity: 0; transform: translateY(28px); } }

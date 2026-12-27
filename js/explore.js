@@ -5,43 +5,103 @@
   var stage = document.getElementById('explore');
   if (!stage) return;
 
-  // lon and lat place an item on the globe in degrees; r is its distance from the centre.
   var GROUPS = {
-    tech: { color: [56, 189, 248], name: 'AI and software' },
-    film: { color: [255, 125, 66], name: 'Films and video' },
-    brand: { color: [110, 231, 168], name: 'Brand and marketing' },
-    work: { color: [214, 222, 234], name: 'Our work' },
+    tech: { color: [116, 190, 236], name: 'AI and software' },
+    film: { color: [240, 160, 122], name: 'Films and video' },
+    brand: { color: [140, 208, 172], name: 'Brand and marketing' },
+    media: { color: [226, 202, 142], name: 'Our channels' },
+    work: { color: [164, 176, 196], name: 'Our work' },
     core: { color: [241, 245, 249], name: 'Hyderabad, India' }
   };
+  // Direction of each item on the globe, in degrees: [longitude, latitude].
+  // Offers sit around their service; settle() then spaces everything evenly.
   var ITEMS = [
-    { id: 'zai-labs', g: 'core', t: 'Zai Labs', r: 0, lon: 0, lat: 0, d: 'One team for technology, films and marketing. Pick a group to see what we make.', url: 'about.html', cta: 'About us', to: ['technology', 'films', 'brand'] },
-
-    { id: 'technology', g: 'tech', hub: 1, t: 'AI and software', r: .6, lon: 0, lat: 4, d: 'Websites, apps, business software and AI tools.', url: 'services.html', cta: 'See all services', to: ['ai-solutions', 'software', 'websites', 'mobile-apps'] },
-    { id: 'ai-solutions', g: 'tech', t: 'AI Solutions', r: 1, lon: -36, lat: 26, d: 'AI-powered apps, custom automation, brand characters, and voice and video in many languages.', url: 'ai-solutions.html', cta: 'See AI Solutions', to: ['neo-belva'] },
-    { id: 'software', g: 'tech', t: 'Software Development', r: 1, lon: 6, lat: 40, d: 'Custom business software, internal portals, automation and cloud APIs.', url: 'software-development.html', cta: 'See Software Development', to: ['crm-demo'] },
-    { id: 'websites', g: 'tech', t: 'Website Development', r: 1, lon: -16, lat: -26, d: 'Corporate websites, online stores and custom web apps.', url: 'website-development.html', cta: 'See Website Development', to: ['vasudha', 'pranic'] },
-    { id: 'mobile-apps', g: 'tech', t: 'Mobile Apps', r: 1, lon: 38, lat: -4, d: 'Android, iOS and cross-platform apps in Flutter and React Native.', url: 'mobile-app-development.html', cta: 'See Mobile Apps', to: ['clinic-demo'] },
-
-    { id: 'films', g: 'film', hub: 1, t: 'Films and video', r: .6, lon: 122, lat: 6, d: 'AI films, adverts, company videos and animation.', url: 'projects.html?c=films', cta: 'Watch our films', to: ['ai-films', 'commercials', 'corporate', 'whiteboard', 'motion'] },
-    { id: 'ai-films', g: 'film', t: 'AI Films', r: 1, lon: 94, lat: 32, d: 'AI short films, trailers, concept films and documentaries.', url: 'ai-films.html', cta: 'See AI Films', to: ['door-1147'] },
-    { id: 'commercials', g: 'film', t: 'AI Commercial Videos', r: 1, lon: 134, lat: 46, d: 'AI adverts, product videos, brand films and social reels.', url: 'ai-commercial-videos.html', cta: 'See AI Commercials', to: ['neo-belva', 'abacus'] },
-    { id: 'corporate', g: 'film', t: 'Corporate Videos', r: 1, lon: 166, lat: 14, d: 'Company profiles, product presentations and communication films.', url: 'corporate-videos.html', cta: 'See Corporate Videos', to: ['neo-belva'] },
-    { id: 'whiteboard', g: 'film', t: 'Whiteboard Animation', r: 1, lon: 112, lat: -28, d: 'Hand-drawn animation for explainer, educational and company videos.', url: 'whiteboard-animation.html', cta: 'See Whiteboard Animation', to: ['abacus'] },
-    { id: 'motion', g: 'film', t: 'Motion Graphics', r: 1, lon: 150, lat: -14, d: 'Title design, moving type, social animations and visual effects.', url: 'motion-graphics.html', cta: 'See Motion Graphics', to: ['abacus', 'door-1147'] },
-
-    { id: 'brand', g: 'brand', hub: 1, t: 'Brand and marketing', r: .6, lon: 244, lat: 0, d: 'How a business looks, and how people find it.', url: 'services.html', cta: 'See all services', to: ['branding', 'marketing'] },
-    { id: 'branding', g: 'brand', t: 'Branding', r: 1, lon: 230, lat: 26, d: 'Logo design, brand identity, product packaging and brochures.', url: 'branding.html', cta: 'See Branding', to: ['aura'] },
-    { id: 'marketing', g: 'brand', t: 'Digital Marketing', r: 1, lon: 268, lat: 12, d: 'Performance marketing, Google Ads, Meta Ads and YouTube campaigns.', url: 'digital-marketing.html', cta: 'See Digital Marketing', to: [] },
-
-    { id: 'crm-demo', g: 'work', t: 'CRM demo', r: 1, lon: 46, lat: 62, d: 'The CRM we built for our own enquiries. Try it with made-up leads.', url: 'crm-demo.html', cta: 'Try the CRM', to: [] },
-    { id: 'clinic-demo', g: 'work', t: 'Clinic booking demo', r: 1, lon: 62, lat: -32, d: 'Book a visit in the patient app and watch it appear on the staff dashboard. Sample data only.', url: 'clinic-booking-demo.html', cta: 'Try the booking app', to: [] },
-    { id: 'vasudha', g: 'work', t: 'Vasudha Pharma', r: 1, lon: -48, lat: -46, d: 'A company website in English and Hindi for Vasudha Pharma Chem.', url: 'vasudha-pharma.html', cta: 'Read the case study', to: [] },
-    { id: 'pranic', g: 'work', t: 'Pranic Healing', r: 1, lon: 18, lat: -60, d: 'The website of the Pranic Healing AP and Telangana chapter, with courses and session booking.', url: 'project.html?p=pranic-healing', cta: 'See the project', to: [] },
-    { id: 'neo-belva', g: 'work', t: 'Neo Belva', r: 1, lon: 194, lat: 48, d: 'Kushi, a photorealistic AI character, and a brand film for a child development centre in Hyderabad.', url: 'neo-belva.html', cta: 'Read the case study', to: [] },
-    { id: 'abacus', g: 'work', t: 'Abacus Campus', r: 1, lon: 142, lat: -56, d: 'A promotional film that moves from pencil drawings to a real classroom.', url: 'project.html?p=abacus-campus', cta: 'Watch the film', to: [] },
-    { id: 'door-1147', g: 'work', t: 'The Door at 11:47', r: 1, lon: 80, lat: 4, d: 'A suspense-thriller micro-drama made with generative AI.', url: 'project.html?p=door-1147', cta: 'Watch the trailer', to: [] },
-    { id: 'aura', g: 'work', t: 'Aura Organics', r: 1, lon: 220, lat: -30, d: 'Logo, brand identity and packaging for a five-product wellness range.', url: 'aura-organics.html', cta: 'Read the case study', to: [] }
+    { id: 'zai-labs', g: 'core', t: 'Zai Labs', at: [0, 0], d: 'One team for technology, films and marketing. Pick a group to see what we make.', url: 'about.html', cta: 'About us', to: ['technology', 'films', 'brand', 'channels'] },
+    { id: 'technology', g: 'tech', hub: 1, t: 'AI and software', at: [0, 10], d: 'Websites, apps, business software and AI tools.', url: 'services.html', cta: 'See all services', to: ['ai-solutions', 'software', 'websites', 'mobile-apps'] },
+    { id: 'films', g: 'film', hub: 1, t: 'Films and video', at: [115, 10], d: 'AI films, adverts, company videos and animation.', url: 'projects.html?c=films', cta: 'Watch our films', to: ['ai-films', 'commercials', 'corporate', 'whiteboard', 'motion'] },
+    { id: 'brand', g: 'brand', hub: 1, t: 'Brand and marketing', at: [212, 10], d: 'How a business looks, and how people find it.', url: 'services.html', cta: 'See all services', to: ['branding', 'marketing'] },
+    { id: 'channels', g: 'media', hub: 1, t: 'Our channels', at: [285, 10], d: 'The news, story and entertainment channels we run ourselves.', url: 'index.html#channels', cta: 'See our channels', to: ['ch-zai', 'ch-news', 'ch-info', 'ch-kikoo', 'ch-pandu', 'ch-telugu', 'ch-kathalu', 'ch-speed'] }
   ];
+  function service(id, g, t, at, d, url, to, offers) {
+    ITEMS.push({ id: id, g: g, svc: 1, t: t, at: at, d: d, url: url, cta: 'See ' + t, to: to.concat(offers.map(function (o, i) { return id + '-' + (i + 1); })) });
+    offers.forEach(function (o, i) {
+      var turn = (i / offers.length) * 6.283 + .6;
+      ITEMS.push({ id: id + '-' + (i + 1), g: g, offer: 1, t: o[0], at: [at[0] + 17 * Math.cos(turn), at[1] + 15 * Math.sin(turn)], d: o[1], url: url, cta: 'See ' + t, to: [] });
+    });
+  }
+  service('ai-solutions', 'tech', 'AI Solutions', [-32, 42], 'AI-powered apps, custom automation, brand characters, and voice and video in many languages.', 'ai-solutions.html', ['neo-belva'], [
+    ['AI-powered apps', 'Tools for your team or customers, built around your own process.'],
+    ['Automation workflows', 'Enquiries, documents and routine follow-ups handled with less manual work.'],
+    ['Brand characters', 'A photorealistic face for your brand that stays the same in every video and belongs to you.'],
+    ['Voice in many languages', 'One recording adapted to Telugu, Hindi, English and more, with matched lip movement.']]);
+  service('software', 'tech', 'Software Development', [30, 44], 'Custom business software, internal portals, automation and cloud APIs.', 'software-development.html', ['crm-demo'], [
+    ['Business applications', 'Software shaped around your process, for work that spreadsheets no longer handle.'],
+    ['Internal portals', 'One secure place for staff to find records, approve requests and see reports.'],
+    ['Automation', 'Data moved, documents created and reminders sent without anyone retyping them.'],
+    ['APIs and databases', 'The connections between your website, app and existing systems, built to grow.']]);
+  service('websites', 'tech', 'Website Development', [-26, -12], 'Corporate websites, online stores and custom web apps.', 'website-development.html', ['vasudha', 'pranic'], [
+    ['Corporate websites', 'Products, facilities, careers, investor documents and compliance pages in one clear structure.'],
+    ['Business websites', 'A focused site that explains what you do and brings enquiries by form, phone or WhatsApp.'],
+    ['Online stores', 'Product pages, cart and checkout, planned around how your customers buy.'],
+    ['Custom web apps', 'Booking, dashboards and internal tools that run in the browser.']]);
+  service('mobile-apps', 'tech', 'Mobile Apps', [28, -10], 'Android, iOS and cross-platform apps in Flutter and React Native.', 'mobile-app-development.html', ['clinic-demo'], [
+    ['Android and iOS apps', 'Native apps for when you need the full speed and features of the phone.'],
+    ['Cross-platform apps', 'One Flutter or React Native codebase for both, which is often faster to build and update.'],
+    ['App design', 'Screens and flows planned and tested as a prototype before any code is written.'],
+    ['Backend and notifications', 'Accounts, data and push notifications, managed on the server.']]);
+  service('ai-films', 'film', 'AI Films', [84, 40], 'AI short films, trailers, concept films and documentaries.', 'ai-films.html', ['door-1147'], [
+    ['AI short films', 'A complete story with its own cast, world and sound.'],
+    ['AI storytelling', 'Myth, history and biography told in scenes that would be costly to stage.'],
+    ['Cinematic content', 'Trailers, series openers and micro-drama episodes.'],
+    ['Concept films', 'A visual proof of your idea to show producers, investors or a team.']]);
+  service('commercials', 'film', 'AI Commercial Videos', [140, 46], 'AI adverts, product videos, brand films and social reels.', 'ai-commercial-videos.html', ['neo-belva', 'abacus'], [
+    ['AI advertisements', 'A scripted ad with generated scenes, voice and music, finished in 4K.'],
+    ['Product videos', 'Close, tactile shots that show texture, use and the pack.'],
+    ['Brand films', 'A longer story about who you are and why it matters.'],
+    ['Social media videos', 'Vertical reels with several opening hooks, so you can test which one works.']]);
+  service('corporate', 'film', 'Corporate Videos', [160, 0], 'Company profiles, product presentations and communication films.', 'corporate-videos.html', ['neo-belva'], [
+    ['Company profile videos', 'Who you are, what you do and where you work, for your website, meetings and events.'],
+    ['Product presentations', 'How a product works and who it is for, ready for sales teams to share.'],
+    ['Corporate communication', 'Announcements, training and messages from leadership.']]);
+  service('whiteboard', 'film', 'Whiteboard Animation', [76, -12], 'Hand-drawn animation for explainer, educational and company videos.', 'whiteboard-animation.html', ['abacus'], [
+    ['Explainer videos', 'What your product does and why someone needs it, drawn as it is spoken.'],
+    ['Educational videos', 'Lessons and concepts broken into small visual steps.'],
+    ['Animated presentations', 'Strategy, process or training turned into something people will watch to the end.']]);
+  service('motion', 'film', 'Motion Graphics', [116, -14], 'Title design, moving type, social animations and visual effects.', 'motion-graphics.html', ['abacus', 'door-1147'], [
+    ['Title design', 'Openers, end cards and logo animations for films, channels and events.'],
+    ['Kinetic typography', 'Words that move with the voice or music, so the message lands with the sound off.'],
+    ['Social animations', 'Short promotional pieces for offers, launches and festivals.'],
+    ['Visual effects', 'Compositing, clean-up and effects added to your footage.']]);
+  service('branding', 'brand', 'Branding', [206, 38], 'Logo design, brand identity, product packaging and brochures.', 'branding.html', ['aura'], [
+    ['Logo design', 'A mark that stays clear on a phone icon, a signboard and a product cap.'],
+    ['Brand identity', 'Colours, type and rules for using them, so everything you publish looks like one company.'],
+    ['Product packaging', 'Labels, bottles and boxes for a single product or a full range.'],
+    ['Brochures', 'Printed and digital brochures that carry the same identity.']]);
+  service('marketing', 'brand', 'Digital Marketing', [214, -10], 'Performance marketing, Google Ads, Meta Ads and YouTube campaigns.', 'digital-marketing.html', [], [
+    ['Performance marketing', 'Campaigns planned around cost per enquiry or sale, and adjusted as results come in.'],
+    ['Google Ads', 'Reach people while they are searching for what you sell.'],
+    ['Meta Ads', 'Facebook and Instagram ads that open a WhatsApp or Messenger conversation with you.'],
+    ['YouTube marketing', 'Video ads for new audiences, then follow-up ads for people who watched.']]);
+  [
+    ['ch-zai', 'Zai Labs Media', [262, 40], 'Our studio channel, with original productions, AI films and campaigns.', 'zai_labs'],
+    ['ch-news', 'Zai.news', [290, 48], 'Daily news posters and short video updates.', 'zai.news'],
+    ['ch-info', 'Zai Info', [312, 30], 'Science, history and wonders of the world.', 'zai_info'],
+    ['ch-kikoo', 'Kikoo Entertainments', [258, 14], '3D animated rhymes, moral stories and music for children.', 'kikoo_kids_tv'],
+    ['ch-pandu', 'Pandu Babuu', [306, 4], 'Lighthearted comedy and character sketches.', 'pandu__babuu'],
+    ['ch-telugu', 'Telugu Kathalu', [264, -12], 'Children\u2019s stories, fables and Bhagavad Gita shlokas with AI animation.', 'telugu_kathalu_z'],
+    ['ch-kathalu', 'zAI_Kathalu', [288, -20], 'Micro-dramas and short series made with generative AI.', 'zai_kathalu'],
+    ['ch-speed', 'Speed Post', [312, -18], 'Quick news stories, viral trends and cultural moments.', 'speedpostnews']
+  ].forEach(function (c) { ITEMS.push({ id: c[0], g: 'media', t: c[1], at: c[2], d: c[3], url: 'https://www.instagram.com/' + c[4] + '/', cta: 'Open on Instagram', out: 1, to: [] }); });
+  [
+    ['crm-demo', 'CRM demo', [36, 78], 'The CRM we built for our own enquiries. Try it with made-up leads.', 'crm-demo.html', 'Try the CRM'],
+    ['clinic-demo', 'Clinic booking demo', [40, -48], 'Book a visit in the patient app and watch it appear on the staff dashboard. Sample data only.', 'clinic-booking-demo.html', 'Try the booking app'],
+    ['vasudha', 'Vasudha Pharma', [-44, -52], 'A company website in English and Hindi for Vasudha Pharma Chem.', 'vasudha-pharma.html', 'Read the case study'],
+    ['pranic', 'Pranic Healing', [0, -56], 'The website of the Pranic Healing AP and Telangana chapter, with courses and session booking.', 'project.html?p=pranic-healing', 'See the project'],
+    ['neo-belva', 'Neo Belva', [180, 72], 'Kushi, a photorealistic AI character, and a brand film for a child development centre in Hyderabad.', 'neo-belva.html', 'Read the case study'],
+    ['abacus', 'Abacus Campus', [106, -52], 'A promotional film that moves from pencil drawings to a real classroom.', 'project.html?p=abacus-campus', 'Watch the film'],
+    ['door-1147', 'The Door at 11:47', [70, -46], 'A suspense-thriller micro-drama made with generative AI.', 'project.html?p=door-1147', 'Watch the trailer'],
+    ['aura', 'Aura Organics', [205, -50], 'Logo, brand identity and packaging for a five-product wellness range.', 'aura-organics.html', 'Read the case study']
+  ].forEach(function (p) { ITEMS.push({ id: p[0], g: 'work', t: p[1], at: p[2], d: p[3], url: p[4], cta: p[5], to: [] }); });
 
   var root = document.documentElement, RAD = Math.PI / 180;
   var canvas = stage.querySelector('canvas'), ctx = canvas.getContext('2d');
@@ -52,13 +112,16 @@
   var byId = {}, links = [];
   ITEMS.forEach(function (n) {
     byId[n.id] = n; n.near = [];
-    var a = n.lon * RAD, b = n.lat * RAD;
+    var a = n.at[0] * RAD, b = n.at[1] * RAD;
+    n.r = n.g === 'core' ? 0 : n.hub ? .52 : 1;
     n.x = n.r * Math.cos(b) * Math.sin(a); n.y = -n.r * Math.sin(b); n.z = n.r * Math.cos(b) * Math.cos(a);
-    n.size = n.g === 'core' ? 30 : n.hub ? 17 : n.g === 'work' ? 7.5 : 11;
+    n.hx = n.x; n.hy = n.y; n.hz = n.z;
+    n.size = n.g === 'core' ? 25 : n.hub ? 16 : n.svc ? 12.5 : n.offer ? 7 : 8.5;
     n.glow = 1; n.shown = false;
     var btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'ex-item' + (n.hub || n.g === 'core' ? ' is-hub' : '');
+    btn.type = 'button'; btn.className = 'ex-item' + (n.hub || n.g === 'core' ? ' is-hub' : n.svc ? ' is-svc' : '');
     var label = document.createElement('span'); label.textContent = n.t; btn.appendChild(label); btn.setAttribute('aria-label', n.t);
+    if (n.offer || n.g === 'media' && !n.hub) btn.tabIndex = -1; // reached from their group's panel
     btn.addEventListener('click', function () { if (!moved) open(n); });
     btn.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hot = n; });
     btn.addEventListener('pointerleave', function () { if (hot === n) hot = null; });
@@ -66,16 +129,30 @@
     btn.addEventListener('blur', function () { if (hot === n) hot = null; });
     layer.appendChild(btn); n.btn = btn; n.label = label;
   });
+  // Push neighbours apart so the globe is evenly covered, while each keeps close to its place.
+  (function settle() {
+    var out = ITEMS.filter(function (n) { return n.r === 1; });
+    for (var pass = 0; pass < 140; pass++) out.forEach(function (n) {
+      var fx = (n.hx - n.x) * .05, fy = (n.hy - n.y) * .05, fz = (n.hz - n.z) * .05;
+      out.forEach(function (m) {
+        if (m === n) return;
+        var dx = n.x - m.x, dy = n.y - m.y, dz = n.z - m.z, d = Math.max(.02, Math.sqrt(dx * dx + dy * dy + dz * dz));
+        if (d < .44) { var push = (.44 - d) * .16 / d; fx += dx * push; fy += dy * push; fz += dz * push; }
+      });
+      var x = n.x + fx, y = n.y + fy, z = n.z + fz, len = Math.sqrt(x * x + y * y + z * z);
+      n.x = x / len; n.y = y / len; n.z = z / len;
+    });
+  })();
   ITEMS.forEach(function (n, i) {
     n.to.forEach(function (id) {
-      var m = byId[id], k = 1.1, bend = n.r === 0 ? 1 : k;
+      var m = byId[id], bend = n.r === 0 ? 1 : 1.06;
       n.near.push(m); m.near.push(n);
       links.push({ a: n, b: m, mx: (n.x + m.x) / 2 * bend, my: (n.y + m.y) / 2 * bend, mz: (n.z + m.z) / 2 * bend, off: (i * .37 + links.length * .23) % 1, glow: 1 });
     });
   });
   // Far-off specks that turn with the globe.
   var specks = [];
-  for (var s = 0; s < 170; s++) {
+  for (var s = 0; s < 110; s++) {
     var u = Math.random() * 2 - 1, v = Math.random() * 6.283, q = Math.sqrt(1 - u * u), rr = 1.15 + Math.random() * .75;
     specks.push({ x: rr * q * Math.sin(v), y: rr * u, z: rr * q * Math.cos(v), s: .5 + Math.random() * 1.1 });
   }
@@ -90,8 +167,8 @@
     W = stage.clientWidth; H = stage.clientHeight; small = W < 760;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    wide = Math.max(small ? .74 : 1, Math.min(1.75, W / H * .82));
-    R = Math.min(H * (small ? .33 : .355), W * .33 / wide);
+    wide = small ? .82 : Math.max(1, Math.min(1.26, W / H * .8));
+    R = Math.min(H * (small ? .3 : .345), W * .345 / wide);
     ITEMS.forEach(function (n) { n.lw = n.label.offsetWidth; n.lh = n.label.offsetHeight; });
     fresh = true; wake();
   }
@@ -99,16 +176,16 @@
   function face(n) {
     if (!n.r) { goalYaw = yaw; goalPitch = -.12; return; }
     // Turn the short way round, and stop a little to one side so the centre stays in view.
-    var want = -n.lon * RAD + .42, turn = (want - yaw) % 6.2832;
+    var want = -Math.atan2(n.x, n.z) + .3, turn = (want - yaw) % 6.2832;
     if (turn > Math.PI) turn -= 6.2832; if (turn < -Math.PI) turn += 6.2832;
-    goalYaw = yaw + turn; goalPitch = Math.max(-.75, Math.min(.75, -n.lat * RAD * .7)); spin = 0; wake();
+    goalYaw = yaw + turn; goalPitch = Math.max(-.75, Math.min(.75, Math.asin(n.y / n.r) * .8)); spin = 0; wake();
   }
 
   var out = {};
   function project(x, y, z) {
     var c = Math.cos(yaw), d = Math.sin(yaw), x1 = x * c + z * d, z1 = z * c - x * d;
     var e = Math.cos(pitch), f = Math.sin(pitch), y2 = y * e - z1 * f, z2 = y * f + z1 * e;
-    var k = 2.9 / (2.9 - z2);
+    var k = 2.5 / (2.5 - z2);
     out.x = cx + x1 * k * R * wide * zoom; out.y = cy + y2 * k * R * zoom; out.k = k; out.z = z2;
     return out;
   }
@@ -129,20 +206,27 @@
       if (Math.abs(goalYaw - yaw) < .002 && !picked) goalYaw = null;
     } else if (!drag) {
       yaw += spin * dt; spin *= Math.exp(-dt * 2.6);
-      if (!quiet && !hot && !picked) yaw += dt * .11;
+      if (!quiet && !hot && !picked) yaw += dt * .09;
     }
     // Make room for the panel.
     var open = !!picked;
+    var tz = !open ? 1 : (picked.hub ? 1.18 : picked.r ? 1.32 : 1.05) * (small ? .85 : 1);
     var tx = W / 2 - (open && !small ? Math.min(200, W * .16) : 0);
-    var ty = H * (small ? .47 : .485) - (open && small ? H * .2 : 0);
-    var tz = open ? (small ? .72 : 1.12) : 1;
+    var ty = H * .5 - (open && small ? H * .22 : 0);
+    if (open && picked.r) {
+      // Fly towards the item: bring it most of the way to the middle.
+      var gx = cx, gy = cy, gz = zoom, wy = yaw, wp = pitch;
+      cx = cy = 0; zoom = tz; yaw = goalYaw === null ? yaw : goalYaw; pitch = goalYaw === null ? pitch : goalPitch;
+      project(picked.x, picked.y, picked.z); tx -= out.x * .8; ty -= out.y * .8;
+      cx = gx; cy = gy; zoom = gz; yaw = wy; pitch = wp;
+    }
     cx += (tx - cx) * f; cy += (ty - cy) * f; zoom += (tz - zoom) * f; fresh = false;
 
     ctx.clearRect(0, 0, W, H);
     var i, n, p, a;
     for (i = 0; i < specks.length; i++) {
       p = project(specks[i].x, specks[i].y, specks[i].z);
-      a = (.14 + .34 * (p.z + 1.9) / 3.8) * ease(age / 1.5);
+      a = (.08 + .22 * (p.z + 1.9) / 3.8) * ease(age / 1.5);
       ctx.fillStyle = 'rgba(148,190,230,' + a.toFixed(3) + ')';
       ctx.fillRect(p.x, p.y, specks[i].s * p.k, specks[i].s * p.k);
     }
@@ -150,31 +234,31 @@
     var focus = hot || picked;
     for (i = 0; i < ITEMS.length; i++) {
       n = ITEMS[i];
-      var grow = ease((age - n.r * .35 - i * .03) / 1.1);
+      var grow = ease((age - n.r * .3 - i * .009) / 1.3);
       p = project(n.x * grow, n.y * grow, n.z * grow);
       n.sx = p.x; n.sy = p.y; n.k = p.k; n.depth = p.z; n.grow = grow;
       var lit = !focus || n === focus || n === picked || focus.near.indexOf(n) > -1;
-      n.glow += ((lit ? 1 : .2) - n.glow) * (quiet ? 1 : Math.min(1, dt * 9));
+      n.glow += ((lit ? 1 : .16) - n.glow) * (quiet ? 1 : Math.min(1, dt * 9));
       n.lit = lit;
     }
 
-    // Links, with light running along them.
-    var linkIn = ease((age - .7) / 1.2);
+    // Links: hairlines, with small dots travelling along those of the chosen item.
+    var linkIn = ease((age - .9) / 1.4);
     for (i = 0; i < links.length; i++) {
       var l = links[i], A = l.a, B = l.b, on = focus && (A === focus || B === focus);
-      l.glow += ((on ? 1 : focus ? .12 : .42) - l.glow) * (quiet ? 1 : Math.min(1, dt * 9));
+      l.glow += ((on ? .85 : focus ? .05 : .2) - l.glow) * (quiet ? 1 : Math.min(1, dt * 9));
       p = project(l.mx, l.my, l.mz);
       // Bend point for a curve that passes through the middle of the link.
       var qx = 2 * p.x - (A.sx + B.sx) / 2, qy = 2 * p.y - (A.sy + B.sy) / 2;
-      var depth = .45 + .55 * Math.max(0, Math.min(1, (p.z + 1) / 2)), col = GROUPS[(A.g === 'core' ? B : A).g].color;
-      ctx.strokeStyle = rgba(col, l.glow * depth * linkIn); ctx.lineWidth = on ? 1.6 : 1;
+      var depth = on ? 1 : .3 + .7 * Math.max(0, Math.min(1, (p.z + 1) / 2));
+      ctx.strokeStyle = rgba([186, 202, 224], l.glow * depth * linkIn); ctx.lineWidth = on ? 1 : .8;
       ctx.beginPath(); ctx.moveTo(A.sx, A.sy); ctx.quadraticCurveTo(qx, qy, B.sx, B.sy); ctx.stroke();
-      if (quiet || linkIn < .9) continue;
-      for (var j = 0; j < (on ? 3 : 1); j++) {
-        var t = (now / (on ? 1900 : 5200) + l.off + j / 3) % 1; if (focus && B === focus) t = 1 - t;
+      if (quiet || !on) continue;
+      for (var j = 0; j < 4; j++) {
+        var t = (now / 4200 + l.off + j / 4) % 1; if (B === focus) t = 1 - t;
         var o = 1 - t, dx = o * o * A.sx + 2 * o * t * qx + t * t * B.sx, dy = o * o * A.sy + 2 * o * t * qy + t * t * B.sy;
-        ctx.fillStyle = rgba(on ? [255, 255, 255] : col, Math.sin(t * Math.PI) * Math.min(1, l.glow * 1.7) * depth);
-        ctx.beginPath(); ctx.arc(dx, dy, on ? 2.3 : 1.5, 0, 6.283); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,' + l.glow.toFixed(2) + ')';
+        ctx.beginPath(); ctx.arc(dx, dy, 1.7, 0, 6.283); ctx.fill();
       }
     }
 
@@ -183,30 +267,25 @@
     for (i = 0; i < order.length; i++) {
       n = order[i];
       var near = Math.max(0, Math.min(1, (n.depth + 1) / 2)), c = GROUPS[n.g].color;
-      var rad = Math.max(.1, n.size * n.k * (small ? .8 : 1) * (n === focus ? 1.18 : 1) * Math.min(1, n.grow * 1.2));
-      a = n.glow * (.42 + .58 * near) * Math.min(1, n.grow * 2); n.rad = rad;
-      var halo = ctx.createRadialGradient(n.sx, n.sy, rad * .6, n.sx, n.sy, rad * 2.7);
-      halo.addColorStop(0, rgba(c, a * (n === focus ? .5 : n.hub || n.size === 11 ? .26 : .12))); halo.addColorStop(1, rgba(c, 0));
-      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(n.sx, n.sy, rad * 2.7, 0, 6.283); ctx.fill();
+      var rad = Math.max(.1, n.size * n.k * (small ? .6 : .92) * (.6 + .4 * zoom) * (n === focus ? 1.12 : 1) * Math.min(1, n.grow * 1.2));
+      a = n.glow * Math.max(n === focus || n === picked ? 1 : focus && n.lit ? .8 : n.hub ? .62 : 0, .17 + .83 * near * near) * Math.min(1, n.grow * 2); n.rad = rad;
       if (n.g === 'core') {
-        ctx.globalAlpha = Math.max(.3, a) * Math.min(1, n.grow * 2);
+        ctx.globalAlpha = Math.max(.35, n.glow) * Math.min(1, n.grow * 2);
         ctx.fillStyle = '#060c16'; ctx.beginPath(); ctx.arc(n.sx, n.sy, rad, 0, 6.283); ctx.fill();
         ctx.strokeStyle = 'rgba(148,190,230,.55)'; ctx.lineWidth = 1.2; ctx.stroke();
         if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, n.sx - rad * .66, n.sy - rad * .66, rad * 1.32, rad * 1.32);
         ctx.globalAlpha = 1;
       } else {
-        // A dark base first, so links behind do not show through.
-        ctx.fillStyle = 'rgba(2,4,10,' + Math.min(1, n.grow * 2).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(n.sx, n.sy, rad, 0, 6.283); ctx.fill();
-        var ball = ctx.createRadialGradient(n.sx - rad * .35, n.sy - rad * .4, rad * .05, n.sx, n.sy, rad);
-        ball.addColorStop(0, rgba([Math.min(255, c[0] + 90), Math.min(255, c[1] + 70), Math.min(255, c[2] + 60)], a));
-        ball.addColorStop(.55, rgba(c, a)); ball.addColorStop(1, rgba([c[0] * .5 | 0, c[1] * .5 | 0, c[2] * .55 | 0], a));
-        ctx.fillStyle = ball; ctx.beginPath(); ctx.arc(n.sx, n.sy, rad, 0, 6.283); ctx.fill();
+        // Flat and solid: distance fades the colour into the background, not the dot itself.
+        ctx.fillStyle = 'rgb(' + c.map(function (v, q) { return Math.round([2, 4, 10][q] + (v - [2, 4, 10][q]) * a); }).join(',') + ')';
+        ctx.beginPath(); ctx.arc(n.sx, n.sy, rad, 0, 6.283); ctx.fill();
       }
-      if (n === picked) { ctx.strokeStyle = rgba(c, .9); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(n.sx, n.sy, rad + 6, 0, 6.283); ctx.stroke(); }
+      if (n === picked) { ctx.strokeStyle = rgba(c, .8); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(n.sx, n.sy, rad + 6, 0, 6.283); ctx.stroke(); }
       n.btn.style.transform = 'translate(' + n.sx.toFixed(1) + 'px,' + n.sy.toFixed(1) + 'px)';
       n.btn.style.zIndex = i + 1;
-      n.label.style.top = (22 + rad + 5).toFixed(1) + 'px';
-      if (n.shown) n.label.style.opacity = (n.lit ? .66 + .34 * near : .3).toFixed(2);
+      n.label.style.bottom = (22 + rad + 5).toFixed(1) + 'px';
+      n.btn.style.pointerEvents = n.depth < -.35 && !(focus && n.lit) ? 'none' : '';
+      if (n.shown) n.label.style.opacity = (focus ? 1 : .35 + .65 * near).toFixed(2);
     }
     if (tick++ % 5 === 0) labels(focus, age);
     if (!quiet || goalYaw !== null && Math.abs(goalYaw - yaw) > .002 || drag || tick < 12) wake();
@@ -216,14 +295,14 @@
   function labels(focus, age) {
     var taken = [], list = ITEMS.slice();
     ITEMS.forEach(function (n) {
-      n.rank = (n === hot ? 90 : 0) + (n === picked ? 60 : 0) + (focus && n.lit ? 20 : 0) + (n.g === 'core' ? 9 : n.hub ? 5 : 0) + n.depth * 2 + (n.shown ? 1.2 : 0);
+      n.rank = (n === hot ? 90 : 0) + (n === picked ? 60 : 0) + (focus && n.lit ? 20 : 0) + (n.g === 'core' ? 9 : n.hub ? 5 : n.svc ? 2.4 : 0) + n.depth * 2 + (n.shown ? 1.2 : 0);
     });
     list.sort(function (a, b) { return b.rank - a.rank; });
     list.forEach(function (n) {
-      var x = n.sx - n.lw / 2 - 4, y = n.sy + n.rad + 4, r = { l: x, t: y, r: x + n.lw + 8, b: y + n.lh + 2 };
-      var ok = age > .9 && r.l > 0 && r.r < W && r.b < H && !taken.some(function (q) { return r.l < q.r && r.r > q.l && r.t < q.b && r.b > q.t; });
+      var x = n.sx - n.lw / 2 - 4, y = n.sy - n.rad - 6 - n.lh, r = { l: x, t: y, r: x + n.lw + 8, b: y + n.lh + 2 };
+      var ok = age > .9 && r.l > 0 && r.r < W && r.t > 0 && (focus ? n.lit : n.depth > -.12 || n.g === 'core') && !taken.some(function (q) { return r.l < q.r && r.r > q.l && r.t < q.b && r.b > q.t; });
       // A nearer dot sitting on the name also hides it.
-      if (ok && n !== hot && n !== picked) ok = !ITEMS.some(function (m) { return m !== n && m.sx + m.rad > r.l && m.sx - m.rad < r.r && m.sy + m.rad > r.t && m.sy - m.rad < r.b; });
+      if (ok && !focus) ok = !ITEMS.some(function (m) { return m !== n && m.rad > 6 && m.sx + m.rad > r.l && m.sx - m.rad < r.r && m.sy + m.rad > r.t && m.sy - m.rad < r.b; });
       if (n === hot && age > .9) ok = true;
       if (ok) taken.push(r);
       if (ok !== n.shown) { n.shown = ok; n.btn.classList.toggle('named', ok); if (!ok) n.label.style.opacity = 0; }
@@ -254,7 +333,7 @@
     panel.appendChild(bar); panel.appendChild(h);
     if (n.t !== GROUPS[n.g].name) panel.appendChild(el('p', 'ex-group', GROUPS[n.g].name));
     panel.appendChild(el('p', '', n.d));
-    var a = el('a', 'btn btn-primary', n.cta); a.href = n.url; panel.appendChild(a);
+    var a = el('a', 'btn btn-primary', n.cta); a.href = n.url; if (n.out) { a.target = '_blank'; a.rel = 'noopener'; } panel.appendChild(a);
     var box = el('div', 'ex-near'); box.appendChild(el('h3', '', 'Connects to'));
     n.near.forEach(function (m) {
       var b = el('button', '', m.t); b.type = 'button'; b.style.setProperty('--c', 'rgb(' + GROUPS[m.g].color.join(',') + ')');

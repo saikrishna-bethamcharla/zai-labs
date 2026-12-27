@@ -80,7 +80,7 @@
       '<span class="zl-tick" aria-hidden="true"></span>' +
       '<h3>Enquiry received' + (first ? ', ' + escapeHtml(first) : '') + '</h3>' +
       '<p>Thank you for reaching out to Zai Labs. Our team will review your requirement and ' +
-      'reach out to you shortly — typically within hours or within a business day.</p>' +
+      'reach out to you shortly — usually within one business day.</p>' +
       '<p class="zl-sub">We will reply to the email address you gave us. For anything urgent, ' +
       'write to <a href="mailto:zailabsmedia@gmail.com">zailabsmedia@gmail.com</a>.</p>' +
       '<button type="button" class="btn btn-primary zl-again">Send another enquiry</button>';

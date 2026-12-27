@@ -1718,13 +1718,27 @@ button, input, select, textarea {
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--muted);
-  transition: 0.28s;
+  position: relative;
+  transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.footer-social a:hover {
-  border-color: var(--orange);
-  color: var(--orange);
-  background: rgba(255, 107, 44, 0.08);
+/* Each icon fills with its brand's colour. The fill is a layer that fades in, so Instagram's gradient fades too. */
+.footer-social a[href*="linkedin.com"] { --brand: #0077b5; }
+.footer-social a[href*="instagram.com"] { --brand: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
+.footer-social a[href*="youtube.com"] { --brand: #f00; }
+.footer-social a[href*="facebook.com"] { --brand: #1877f2; }
+.footer-social a[href*="wa.me"], .footer-social a[href*="whatsapp.com"] { --brand: #1da851; }
+.footer-social a::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: var(--brand, var(--orange));
+  opacity: 0;
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
+.footer-social svg { position: relative; }
+.footer-social a:hover, .footer-social a:focus-visible { color: #fff; }
+.footer-social a:hover::before, .footer-social a:focus-visible::before { opacity: 1; }
 .footer-bottom {
   display: flex;
   flex-wrap: wrap;

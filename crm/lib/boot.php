@@ -12,7 +12,9 @@ ini_set('log_errors', '1');
 const STAGES = ['New', 'Contacted', 'Quoted', 'Won', 'Lost'];
 // Days a lead may wait in a stage, with no follow-up planned, before the CRM points it out. 0 means never.
 const LIMITS = ['New' => 1, 'Contacted' => 4, 'Quoted' => 7];
+const SCHEMA = 4;   // raise it whenever upgrade() has something new to do
 const PRIORITIES = ['High', 'Normal', 'Low'];
+const PROJECT_STATES = ['Active', 'On hold', 'Finished'];
 const LOST_REASONS = ['Price', 'No reply', 'Chose someone else', 'Timing', 'Not a fit', 'Other'];
 const FIELD_MAX = ['name' => 100, 'company' => 120, 'email' => 254, 'phone' => 30, 'service' => 80, 'details' => 5000,
     'budget' => 60, 'timeline' => 60, 'reply_by' => 30, 'source' => 150, 'source_page' => 80];
@@ -54,7 +56,8 @@ function schema(): array {
         'crm_users' => 'CREATE TABLE IF NOT EXISTS crm_users (
             id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, email VARCHAR(190) NOT NULL UNIQUE, name VARCHAR(100) NOT NULL,
             pass_hash VARCHAR(255) NOT NULL, totp VARCHAR(255) NULL, totp_last BIGINT NOT NULL DEFAULT 0,
-            epoch INT NOT NULL DEFAULT 1, created_at DATETIME NOT NULL)' . $end,
+            epoch INT NOT NULL DEFAULT 1, role VARCHAR(10) NOT NULL DEFAULT "owner", active TINYINT NOT NULL DEFAULT 1,
+            invite_hash CHAR(64) NULL, invite_until DATETIME NULL, created_at DATETIME NOT NULL)' . $end,
         'crm_codes' => 'CREATE TABLE IF NOT EXISTS crm_codes (
             user_id INT UNSIGNED NOT NULL, hash CHAR(64) NOT NULL, PRIMARY KEY (user_id, hash))' . $end,
         'crm_hits' => 'CREATE TABLE IF NOT EXISTS crm_hits (
@@ -65,13 +68,24 @@ function schema(): array {
             details TEXT NOT NULL, budget VARCHAR(60) NOT NULL DEFAULT "", timeline VARCHAR(60) NOT NULL DEFAULT "",
             reply_by VARCHAR(30) NOT NULL DEFAULT "", source VARCHAR(150) NOT NULL DEFAULT "", source_page VARCHAR(80) NOT NULL DEFAULT "",
             channel VARCHAR(20) NOT NULL DEFAULT "form", stage VARCHAR(20) NOT NULL DEFAULT "New", priority VARCHAR(10) NOT NULL DEFAULT "Normal",
-            lost_reason VARCHAR(40) NOT NULL DEFAULT "", amount DECIMAL(12,2) NULL,
+            lost_reason VARCHAR(40) NOT NULL DEFAULT "", owner_id INT UNSIGNED NULL,
+            project VARCHAR(20) NOT NULL DEFAULT "Active", deadline DATE NULL, amount DECIMAL(12,2) NULL,
             follow_up DATE NULL, stage_at DATETIME NULL, import_hash CHAR(64) NULL UNIQUE, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL,
             KEY created (created_at))' . $end,
         'crm_history' => 'CREATE TABLE IF NOT EXISTS crm_history (
             id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, lead_id INT UNSIGNED NOT NULL, kind VARCHAR(10) NOT NULL,
             body TEXT NOT NULL, author VARCHAR(100) NOT NULL DEFAULT "", created_at DATETIME NOT NULL, KEY lead (lead_id),
             CONSTRAINT crm_history_lead FOREIGN KEY (lead_id) REFERENCES crm_leads (id) ON DELETE CASCADE)' . $end,
+        'crm_docs' => 'CREATE TABLE IF NOT EXISTS crm_docs (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, lead_id INT UNSIGNED NULL, kind VARCHAR(10) NOT NULL, fy CHAR(5) NOT NULL, seq INT UNSIGNED NOT NULL,
+            number VARCHAR(30) NOT NULL, token CHAR(40) NOT NULL UNIQUE, status VARCHAR(12) NOT NULL, body MEDIUMTEXT NOT NULL, total DECIMAL(12,2) NOT NULL,
+            paid DECIMAL(12,2) NOT NULL DEFAULT 0, issued DATE NOT NULL, due DATE NULL, payments TEXT NOT NULL, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL,
+            UNIQUE KEY number_once (kind, fy, seq), KEY lead (lead_id),
+            CONSTRAINT crm_docs_lead FOREIGN KEY (lead_id) REFERENCES crm_leads (id) ON DELETE SET NULL)' . $end,
+        'crm_tasks' => 'CREATE TABLE IF NOT EXISTS crm_tasks (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, lead_id INT UNSIGNED NOT NULL, title VARCHAR(200) NOT NULL, due DATE NULL, owner_id INT UNSIGNED NULL,
+            done_at DATETIME NULL, created_at DATETIME NOT NULL, KEY lead (lead_id),
+            CONSTRAINT crm_tasks_lead FOREIGN KEY (lead_id) REFERENCES crm_leads (id) ON DELETE CASCADE)' . $end,
         'crm_log' => 'CREATE TABLE IF NOT EXISTS crm_log (
             id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, author VARCHAR(100) NOT NULL DEFAULT "", body VARCHAR(255) NOT NULL, created_at DATETIME NOT NULL)' . $end,
         'crm_settings' => 'CREATE TABLE IF NOT EXISTS crm_settings (
@@ -81,21 +95,38 @@ function schema(): array {
 function install(): void { foreach (schema() as $sql) db()->exec($sql); }
 /** Brings a database made by an older version of the CRM up to date. Does nothing when it already is. */
 function upgrade(): void {
-    $has = fn(string $c) => (bool)q("SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'crm_leads' AND column_name = ?", [$c])->fetch();
+    $has = fn(string $c, string $t = 'crm_leads') => (bool)q('SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?', [$t, $c])->fetch();
     if (!q("SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'crm_settings'")->fetch()) db()->exec(schema()['crm_settings']);
-    $add = function (string $c, string $how) use ($has): bool {
-        if ($has($c)) return false;
-        try { db()->exec("ALTER TABLE crm_leads ADD COLUMN $c $how"); }
+    if (setting('schema') === SCHEMA) return;
+    $add = function (string $c, string $how, string $t = 'crm_leads') use ($has): bool {
+        if ($has($c, $t)) return false;
+        try { db()->exec("ALTER TABLE $t ADD COLUMN $c $how"); }
         catch (PDOException $e) {
-            if ($has($c)) return false;   // another request added it a moment ago
+            if ($has($c, $t)) return false;   // another request added it a moment ago
             throw $e;
         }
         return true;
     };
     $add('priority', "VARCHAR(10) NOT NULL DEFAULT 'Normal' AFTER stage");
     $add('lost_reason', "VARCHAR(40) NOT NULL DEFAULT '' AFTER priority");
+    $add('owner_id', 'INT UNSIGNED NULL AFTER lost_reason');
+    $add('project', "VARCHAR(20) NOT NULL DEFAULT 'Active' AFTER owner_id");
+    $add('deadline', 'DATE NULL AFTER project');
+    $add('role', "VARCHAR(10) NOT NULL DEFAULT 'owner' AFTER epoch", 'crm_users');   // whoever is here already is an owner
+    $add('active', 'TINYINT NOT NULL DEFAULT 1 AFTER role', 'crm_users');
+    $add('invite_hash', 'CHAR(64) NULL AFTER active', 'crm_users');
+    $add('invite_until', 'DATETIME NULL AFTER invite_hash', 'crm_users');
+    foreach (['crm_docs', 'crm_tasks'] as $t) db()->exec(schema()[$t]);
     if ($add('stage_at', 'DATETIME NULL AFTER follow_up')) q("UPDATE crm_leads l SET stage_at = (SELECT MAX(h.created_at) FROM crm_history h WHERE h.lead_id = l.id AND h.kind = 'change' AND h.body LIKE 'Moved from %')");
+    set_setting('schema', SCHEMA);
 }
+function setting(string $k): mixed {
+    return json_decode((string)q('SELECT v FROM crm_settings WHERE k = ?', [$k])->fetchColumn(), true);
+}
+function set_setting(string $k, mixed $v): void {
+    q('INSERT INTO crm_settings (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)', [$k, json_encode($v, JSON_UNESCAPED_UNICODE)]);
+}
+
 function limits(): array {
     $saved = json_decode((string)q("SELECT v FROM crm_settings WHERE k = 'limits'")->fetchColumn(), true);
     return array_merge(LIMITS, array_intersect_key(is_array($saved) ? $saved : [], LIMITS));
@@ -145,7 +176,7 @@ function csrf_ok(?string $token): bool { return is_string($token) && hash_equals
 function current_user(): ?array {
     if (empty($_SESSION['uid'])) return null;
     $u = q('SELECT * FROM crm_users WHERE id = ?', [$_SESSION['uid']])->fetch();
-    return $u && (int)$u['epoch'] === (int)$_SESSION['epoch'] ? $u : null;
+    return $u && (int)$u['epoch'] === (int)$_SESSION['epoch'] && ($u['active'] ?? 1) ? $u : null;
 }
 function sign_in(array $u): void {
     session_regenerate_id(true);
@@ -216,7 +247,8 @@ function valid_date(string $d): bool {
     return $x && $x->format('Y-m-d') === $d;
 }
 function lead_out(array $r): array {
-    return ['id' => (int)$r['id'], 'amount' => $r['amount'] === null ? null : (float)$r['amount'], 'follow_up' => $r['follow_up'] ?? '', 'stage_at' => $r['stage_at'] ?? $r['created_at']]
+    return ['id' => (int)$r['id'], 'amount' => $r['amount'] === null ? null : (float)$r['amount'], 'follow_up' => $r['follow_up'] ?? '', 'stage_at' => $r['stage_at'] ?? $r['created_at'],
+        'owner_id' => $r['owner_id'] === null ? null : (int)$r['owner_id'], 'project' => $r['project'], 'deadline' => $r['deadline'] ?? '']
         + array_intersect_key($r, array_flip(['name', 'company', 'email', 'phone', 'service', 'details', 'budget', 'timeline', 'reply_by',
             'source', 'source_page', 'channel', 'stage', 'priority', 'lost_reason', 'created_at']));
 }
@@ -239,7 +271,7 @@ function reply_json(array $out, int $status = 200): never { send_json($out, $sta
 /* ---------- backup: leads and history as SQL that phpMyAdmin can import ---------- */
 function backup_sql(callable $write): void {
     $write("-- Zai Labs CRM backup, " . now() . "\n-- Restore: phpMyAdmin, choose the database, Import, choose this file.\nSET NAMES utf8mb4;\n");
-    foreach (['crm_leads', 'crm_history', 'crm_log', 'crm_settings'] as $t) {
+    foreach (['crm_leads', 'crm_history', 'crm_docs', 'crm_tasks', 'crm_log', 'crm_settings'] as $t) {
         $write(schema()[$t] . ";\n");
         $last = 0;
         do {

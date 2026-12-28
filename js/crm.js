@@ -91,6 +91,8 @@ window.ZLCRM = function (root, store, opts) {
     daytime: ['Time of day', function (l) { var h = +l.created_at.slice(11, 13); return TIMES[h < 6 || h >= 21 ? 3 : h < 12 ? 0 : h < 17 ? 1 : 2]; }, TIMES],
     lost_reason: ['Lost reason', function (l) { return l.stage === 'Lost' ? l.lost_reason || 'No reason given' : null; }]
   };
+  if (opts.work) DIMS.owner = ['Assigned to', function (l) { return l.owner_id ? work.person(l.owner_id) || 'Someone else' : 'Nobody'; }];
+  function owner() { return !work || work.get().me.owner; }
   function savePrefs() { return store.prefs(prefs).catch(failed); }
   function byId(id) { return leads.filter(function (l) { return l.id === id; })[0]; }
   function swap(l) { leads = leads.map(function (x) { return x.id === l.id ? l : x; }); }
@@ -103,7 +105,7 @@ window.ZLCRM = function (root, store, opts) {
   var nav = put(bar, el('div', 'crm-tabs'));
   nav.setAttribute('role', 'group');
   nav.setAttribute('aria-label', 'Screens');
-  var TABS = [['today', 'Today'], ['leads', 'Leads'], ['dashboard', 'Dashboard']].concat([['tools', 'Settings']]);
+  var TABS = [['today', 'Today'], ['leads', 'Leads']].concat(opts.work ? [['projects', 'Projects'], ['billing', 'Billing']] : [], [['dashboard', 'Dashboard'], ['tools', 'Settings']]);
   var tabs = TABS.map(function (t) {
     var b = put(nav, button('', t[1], function () { view = t[0]; openLead(0); }));
     b.dataset.view = t[0];
@@ -168,7 +170,7 @@ window.ZLCRM = function (root, store, opts) {
     root.classList.toggle('has-open', !!open);
     main.textContent = '';
     main.classList.remove('is-board');
-    ({ today: todayView, leads: leadsView, dashboard: function () { dash.show(main); }, tools: toolsView })[view]();
+    ({ today: todayView, leads: leadsView, dashboard: function () { dash.show(main); }, tools: toolsView, projects: function () { work.projects(main); }, billing: function () { work.billing(main); } })[view]();
     drawn = view + (view === 'leads' ? mode : '');
     var spot = place[drawn] || { top: 0, across: 0, downs: [] };
     main.scrollTop = spot.top;
@@ -215,6 +217,7 @@ window.ZLCRM = function (root, store, opts) {
     var now = today();
     section('Follow up now', leads.filter(function (l) { return active(l) && l.follow_up && l.follow_up <= now; })
       .sort(function (a, b) { return a.follow_up < b.follow_up ? -1 : a.follow_up > b.follow_up ? 1 : 0; }), 'due', 'Nothing is due today.');
+    if (work) work.today(main);
     section('Waiting too long', leads.filter(function (l) { return l.stage !== 'New' && stuck(l); })
       .sort(function (a, b) { return stuck(b) - stuck(a); }), 'new', 'No lead is stuck. Leads show here when they stay in a stage too long with no follow-up planned.');
     section('New enquiries', leads.filter(function (l) { return l.stage === 'New'; }), 'new', 'No new enquiries. Each one shows here until you move it to another stage.');
@@ -298,6 +301,7 @@ window.ZLCRM = function (root, store, opts) {
       pick('priority', 'Any priority', extra);
       put(extra, select('Follow-up', [['', 'Any follow-up'], ['late', 'Overdue'], ['today', 'Due today'], ['week', 'In the next 7 days'], ['planned', 'Any date planned'], ['none', 'None planned']], filter.follow, function (v) { filter.follow = v; changed(); }));
       pick('budget', 'Any budget', extra);
+      if (work && work.people().length > 1) pick('owner', 'Assigned to anyone', extra);
       [['from', 'Received from'], ['to', 'to']].forEach(function (x) {
         var w = put(extra, el('div', 'crm-date')), lab = put(w, el('label', '', x[1])), i = put(w, el('input'));
         i.type = 'date';
@@ -326,7 +330,7 @@ window.ZLCRM = function (root, store, opts) {
         draw();
         tell('Showing ' + v.name);
       }));
-      var shownBoxes = ['stage', 'service', 'source'].concat(more ? ['priority', 'budget'] : []);
+      var shownBoxes = ['stage', 'service', 'source'].concat(more ? ['priority', 'budget'].concat(work && work.people().length > 1 ? 'owner' : []) : []);
       function chip(text, off) {
         var b = put(chips, button('crm-chip', text, function () { off(); shown = 100; draw(); }));
         b.setAttribute('aria-label', 'Remove filter: ' + text);
@@ -473,8 +477,9 @@ window.ZLCRM = function (root, store, opts) {
       put(bulk, select('Move selected leads to a stage', [['', 'Move to']].concat(STAGES.map(function (s) { return [s, s]; })), '', function (v) { if (v) apply({ stage: v }, 'moved to ' + v); }));
       put(bulk, select('Set the priority of selected leads', [['', 'Priority']].concat(PRIORITIES.map(function (s) { return [s, s]; })), '', function (v) { if (v) apply({ priority: v }, 'set to ' + v.toLowerCase() + ' priority'); }));
       put(bulk, select('Set a follow-up for selected leads', [['', 'Follow up'], ['1', 'Tomorrow'], ['3', 'In 3 days'], ['7', 'Next week'], ['0', 'Clear']], '', function (v) { if (v) apply({ follow_up: v === '0' ? '' : plus(+v) }, v === '0' ? 'cleared' : 'planned for ' + nice(plus(+v))); }));
+      if (work && work.people().length > 1) put(bulk, select('Assign selected leads', [['', 'Assign to']].concat(work.people().map(function (p) { return [p.id, p.name]; }), [['0', 'Nobody']]), '', function (v) { if (v) apply({ owner_id: +v || null }, 'assigned'); }));
       put(bulk, button('crm-btn', 'Export', function () { exportCsv(hits.filter(function (l) { return picked[l.id]; })); }));
-      put(bulk, button('crm-link is-bad', 'Delete', function () { removeMany(list); }));
+      if (owner()) put(bulk, button('crm-link is-bad', 'Delete', function () { removeMany(list); }));
     }
     paintBulk();
   }
@@ -584,7 +589,8 @@ window.ZLCRM = function (root, store, opts) {
     if (l.company) put(side, el('p', 'crm-company', l.company));
 
     var acts = put(side, el('div', 'crm-acts'));
-    function act(text, href, label) {
+    function act(text, href, label, how) {
+      if (work && how) return put(acts, button('crm-btn', text, function () { work.message(l, how); }));
       var a = put(acts, el('a', 'crm-btn', text));
       if (opts.demo) {
         a.href = '#';
@@ -596,10 +602,10 @@ window.ZLCRM = function (root, store, opts) {
     }
     var d = phoneDigits(l.phone);
     if (d.length >= 8) {
-      act('WhatsApp', 'https://wa.me/' + d + '?text=' + encodeURIComponent('Hi ' + l.name.split(' ')[0] + ', this is Zai Labs. Thank you for your enquiry' + (l.service ? ' about ' + l.service : '') + '.'), 'In the real CRM, this opens a WhatsApp chat with the customer.');
+      act('WhatsApp', 'https://wa.me/' + d + '?text=' + encodeURIComponent('Hi ' + l.name.split(' ')[0] + ', this is Zai Labs. Thank you for your enquiry' + (l.service ? ' about ' + l.service : '') + '.'), 'In the real CRM, this opens a WhatsApp chat with the customer.', 'whatsapp');
       act('Call', 'tel:+' + d, 'In the real CRM, this calls the customer.');
     }
-    if (l.email) act('Email', 'mailto:' + encodeURIComponent(l.email).replace('%40', '@') + '?subject=' + encodeURIComponent('Your enquiry to Zai Labs'), 'In the real CRM, this starts an email to the customer.');
+    if (l.email) act('Email', 'mailto:' + encodeURIComponent(l.email).replace('%40', '@') + '?subject=' + encodeURIComponent('Your enquiry to Zai Labs'), 'In the real CRM, this starts an email to the customer.', 'email');
 
     var stages = put(side, el('div', 'crm-stages'));
     stages.setAttribute('role', 'group');
@@ -639,6 +645,7 @@ window.ZLCRM = function (root, store, opts) {
       s.id = lab.htmlFor = id;
     }
     choose('crm-priority', 'Priority', PRIORITIES.map(function (p) { return [p, p]; }), l.priority, function (v) { change(l, { priority: v }); });
+    if (work && work.people().length > 1) choose('crm-owner', 'Assigned to', work.peopleOptions(), l.owner_id || '', function (v) { change(l, { owner_id: +v || null }); });
     if (l.stage === 'Lost') choose('crm-reason', 'Why it was lost', [['', 'Not noted']].concat(REASONS.map(function (p) { return [p, p]; })), l.lost_reason, function (v) { change(l, { lost_reason: v }); });
 
     var facts = put(side, el('dl', 'crm-facts'));
@@ -660,9 +667,10 @@ window.ZLCRM = function (root, store, opts) {
     }
     var minor = put(side, el('div', 'crm-minor'));
     put(minor, button('crm-link', 'Edit details', function () { editLead(l); }));
-    put(minor, button('crm-link is-bad', 'Delete lead', function () { removeLead(l); }));
+    if (owner()) put(minor, button('crm-link is-bad', 'Delete lead', function () { removeLead(l); }));
 
-    put(side, el('h3', '', 'Notes and history'));
+    if (work) work.lead(side, l);
+    put(side, el('h3', 'crm-same crm-notes', 'Notes and history'));
     var form = put(side, el('form', 'crm-note'));
     var nl = put(form, el('label', '', 'Add a note')), ta = put(form, el('textarea'));
     ta.id = nl.htmlFor = 'crm-note';
@@ -774,6 +782,12 @@ window.ZLCRM = function (root, store, opts) {
     d.showModal();
   }
 
+  /* ---------- quotes, invoices, projects, tasks and messages (js/crm-work.js) ---------- */
+  var work = opts.work && window.ZLCRMWork({
+    el: el, put: put, button: button, select: select, dialog: dialog, tell: tell, failed: failed, openLead: openLead, money: money, nice: nice, due: due, today: today, plus: plus,
+    phone: phoneDigits, byId: byId, swap: swap, change: change, store: store, leads: function () { return leads; }, redraw: function () { draw(); }
+  });
+
   /* ---------- dashboard (js/crm-dash.js) ---------- */
   var dash = window.ZLCRMDash({
     el: el, put: put, button: button, select: select, dialog: dialog, row: row, tell: tell, failed: failed, openLead: openLead,
@@ -816,6 +830,10 @@ window.ZLCRM = function (root, store, opts) {
       put(lab, el('span', '', x[1]));
     });
 
+    if (owner()) limitsForm();
+    if (opts.tools) opts.tools({ main: main, el: el, put: put, button: button, select: select, tell: tell, failed: failed, refresh: refresh, today: today, nice: nice, clock: clock, dialog: dialog, work: work, redraw: draw });
+  }
+  function limitsForm() {
     var wait = put(main, el('section', 'crm-block'));
     put(wait, el('h2', '', 'Waiting too long'));
     put(wait, el('p', 'crm-help', 'Point out a lead when it has been in a stage for this many days and has no follow-up date. Use 0 for never.'));
@@ -838,13 +856,13 @@ window.ZLCRM = function (root, store, opts) {
       if (bad) { tell('Enter whole days, from 0 to 365.', true); return bad.focus(); }
       store.limits(v).then(function (r) { limits = r.limits; tell('Saved'); }).catch(failed);
     });
-    if (opts.tools) opts.tools({ main: main, el: el, put: put, button: button, select: select, tell: tell, failed: failed, refresh: refresh, today: today, nice: nice, clock: clock });
   }
 
   function refresh(id) {
     return store.all().then(function (r) {
       leads = r.leads;
       limits = r.limits;
+      if (work && r.work) work.set(r.work);
       if (r.prefs && !Array.isArray(r.prefs)) prefs = r.prefs;
       if (id) { view = 'today'; openLead(id); } else draw();
     });

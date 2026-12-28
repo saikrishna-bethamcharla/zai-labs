@@ -4,7 +4,7 @@ declare(strict_types=1);
 define('ZL_CRM', 1);
 require __DIR__ . '/lib/boot.php';
 
-const VER = '20270113';
+const VER = '20270114';
 headers_private();
 header('Content-Type: text/html; charset=UTF-8');
 
@@ -17,7 +17,7 @@ function page(string $title, string $body, bool $app = false): never {
         . '<link rel="icon" href="../assets/favicon-32.png" sizes="32x32"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
         . '<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">'
         . '<link rel="stylesheet" href="../css/crm.css?v=' . $v . '"><script src="../js/crm-theme.js?v=' . $v . '"></script></head><body class="crm-page">' . $body
-        . ($app ? '<script src="../js/crm-eye.js?v=' . $v . '"></script><script src="../js/crm-dash.js?v=' . $v . '"></script><script src="../js/crm.js?v=' . $v . '"></script><script src="app.js?v=' . $v . '"></script>' : '<script src="../js/crm-eye.js?v=' . $v . '"></script>') . '</body></html>';
+        . ($app ? '<script src="../js/crm-eye.js?v=' . $v . '"></script><script src="../js/crm-dash.js?v=' . $v . '"></script><script src="../js/crm-work.js?v=' . $v . '"></script><script src="../js/crm.js?v=' . $v . '"></script><script src="app.js?v=' . $v . '"></script>' : '<script src="../js/crm-eye.js?v=' . $v . '"></script>') . '</body></html>';
     exit;
 }
 function card(string $title, string $inner, string $error = ''): never {
@@ -96,6 +96,29 @@ if ($users === 0 || $reset) {
         . field('email', 'Email', 'type="email" maxlength="190" autocomplete="username" value="' . h(input('email')) . '"')
         . field('password', $reset ? 'New password' : 'Password', 'type="password" minlength="12" maxlength="72" autocomplete="new-password"', 'At least 12 characters. Use one you use nowhere else.'),
         $reset ? 'Change password' : 'Create account'), $error);
+}
+
+/* ---------- a link from the owner: choose your own password ---------- */
+$link = $posted && $step === 'invite' ? input('invite') : (is_string($_GET['invite'] ?? null) ? $_GET['invite'] : '');
+if ($link !== '') {
+    upgrade();
+    if (!allow('invite:' . ip(), 20, 15)) card('Too many tries', '<p>Wait 15 minutes, then open the link again.</p>');
+    $u = q('SELECT * FROM crm_users WHERE invite_hash = ? AND invite_until > ? AND active = 1', [hash('sha256', $link), now()])->fetch();
+    if (!$u) card('This link no longer works', '<p>It may have been used already, or it is older than 7 days. Ask for a new one.</p><p><a href="./">Go to sign-in</a></p>');
+    if ($posted && $step === 'invite') {
+        $pass = input('password');
+        if (mb_strlen($pass) < 12 || strlen($pass) > 72) $error = 'Use a password of 12 to 72 characters.';
+        else {
+            q('UPDATE crm_users SET pass_hash = ?, invite_hash = NULL, invite_until = NULL, epoch = epoch + 1 WHERE id = ?', [password_hash($pass, PASSWORD_BCRYPT, ['cost' => 12]), $u['id']]);
+            forget('login:' . $u['email'] . ip());
+            forget('login:' . $u['email']);
+            audit('Password chosen from a link', $u['name']);
+            sign_out();
+            card('Your password is saved', '<p><a class="crm-btn is-main" href="./">Sign in</a></p>');
+        }
+    }
+    card('Welcome, ' . $u['name'], '<p>Choose a password for ' . h($u['email']) . '.</p><form method="post" action="./" class="crm-form"><input type="hidden" name="csrf" value="' . h($_SESSION['csrf']) . '"><input type="hidden" name="step" value="invite"><input type="hidden" name="invite" value="' . h($link) . '">'
+        . field('password', 'Password', 'type="password" minlength="12" maxlength="72" autocomplete="new-password"', 'At least 12 characters. Use one you use nowhere else.') . '<button class="crm-btn is-main">Save password</button></form>', $error);
 }
 
 $me = current_user();
@@ -192,8 +215,8 @@ if ($posted && $step === 'login') {
     else {
         $u = q('SELECT * FROM crm_users WHERE email = ?', [$email])->fetch();
         // Checking a dummy hash keeps the reply time the same for unknown emails
-        $ok = password_verify(input('password'), $u['pass_hash'] ?? '$2y$12$EEDGmGa5KpxXvD81wVJhOO.wXel8KxI1wS5Klzrtb/uGXWgUoYxrK');
-        if ($u && $ok) {
+        $ok = password_verify(input('password'), ($u['pass_hash'] ?? '') ?: '$2y$12$EEDGmGa5KpxXvD81wVJhOO.wXel8KxI1wS5Klzrtb/uGXWgUoYxrK');
+        if ($u && $ok && $u['pass_hash'] !== '' && ($u['active'] ?? 1)) {
             session_regenerate_id(true);
             $_SESSION['pending'] = (int)$u['id'];
             $_SESSION['pending_at'] = time();

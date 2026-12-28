@@ -5,6 +5,7 @@ declare(strict_types=1);
 define('ZL_CRM', 1);
 require __DIR__ . '/crm/lib/boot.php';
 require __DIR__ . '/crm/lib/alert.php';
+require __DIR__ . '/crm/lib/work.php';
 
 set_exception_handler(function (Throwable $e) {
     error_log('[zl-enquiry] ' . $e->getMessage());
@@ -42,3 +43,4 @@ send_json(['ok' => true]);
 if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
 elseif (function_exists('litespeed_finish_request')) litespeed_finish_request();
 alert_new_lead($id);
+auto_reply($id);

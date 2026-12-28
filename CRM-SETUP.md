@@ -82,6 +82,28 @@ Until you save that screen, the CRM uses the addresses in an optional file calle
 return ['first@example.com', 'second@example.com'];
 ```
 
+## Automatic emails
+
+Settings > Automatic emails has two switches:
+
+- **Reply to each new enquiry.** The customer gets one email a day at most. Their answers go to the email under Company details.
+- **Morning plan.** Lists new enquiries, follow-ups, tasks and overdue invoices. It goes to the people who get enquiry alerts, and is skipped on days with nothing to do. It needs a cron job. Hostinger uses UTC, so 02:30 is 8:00 am in India:
+
+```
+30 2 * * *  /usr/bin/php /home/YOUR-USER/domains/zailabs.co.in/public_html/crm/daily.php
+```
+
+## Quotes, invoices and projects
+
+- Before the first invoice, open Settings > Company details and fill in **How to pay**.
+- Open a lead and choose **New quote** or **New invoice**, or use the Billing tab. A draft can be edited. After you send it, it is locked.
+- The customer gets a private link. They can save it as a PDF, and accept or decline a quote there. Accepting moves the lead to Won.
+- Won leads appear under Projects, with tasks and a deadline.
+
+## Team
+
+In Settings > Team, add a person and send them the link you are shown. They choose their own password. The link works once, for 7 days. Members cannot delete leads, download backups or change settings.
+
 ## 7. Turn on the daily backup
 
 In hPanel, open Advanced > Cron Jobs and add a job that runs once a day:

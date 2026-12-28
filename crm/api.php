@@ -4,6 +4,7 @@ declare(strict_types=1);
 define('ZL_CRM', 1);
 require __DIR__ . '/lib/boot.php';
 require __DIR__ . '/lib/alert.php';
+require __DIR__ . '/lib/work.php';
 
 headers_private();
 set_exception_handler(function (Throwable $e) {
@@ -16,9 +17,11 @@ start_session();
 $me = current_user();
 if (!$me) reply_json(['ok' => false, 'error' => 'Please sign in again.', 'signin' => true], 401);
 upgrade();
+$me = current_user();   // again, now that the account has every column
 
 $do = (string)($_GET['do'] ?? '');
 $post = $_SERVER['REQUEST_METHOD'] === 'POST';
+const OWNER_ONLY = ['backup', 'delete', 'bulk_delete', 'import', 'limits', 'alerts', 'alert_test', 'mail_settings', 'company', 'templates', 'team_add', 'team_link', 'team_change'];
 
 function fail(string $msg, int $status = 422): never { reply_json(['ok' => false, 'error' => $msg], $status); }
 function lead(int $id): array {
@@ -33,15 +36,18 @@ function note_change(int $id, string $kind, string $body, string $author): void 
     q('INSERT INTO crm_history (lead_id, kind, body, author, created_at) VALUES (?, ?, ?, ?, ?)', [$id, $kind, $body, $author, now()]);
 }
 
+if (in_array($do, OWNER_ONLY, true) && !is_owner($me)) fail('Only an owner can do that.', 403);
+
 if (!$post) {
     if ($do === 'all') {
         $rows = q('SELECT * FROM crm_leads ORDER BY created_at DESC, id DESC LIMIT 10000')->fetchAll();
-        reply_json(['ok' => true, 'leads' => array_map('lead_out', $rows), 'limits' => limits(), 'prefs' => setting('ui:' . $me['id']) ?: null]);
+        reply_json(['ok' => true, 'leads' => array_map('lead_out', $rows), 'limits' => limits(), 'prefs' => setting('ui:' . $me['id']) ?: null, 'work' => work($me)]);
     }
     if ($do === 'history') reply_json(['ok' => true, 'history' => history((int)($_GET['id'] ?? 0))]);
     if ($do === 'activity') reply_json(['ok' => true, 'activity' => q('SELECT h.lead_id, l.name, h.kind, h.body, h.author, h.created_at FROM crm_history h
         JOIN crm_leads l ON l.id = h.lead_id ORDER BY h.id DESC LIMIT 20')->fetchAll()]);
     if ($do === 'alerts') reply_json(['ok' => true, 'alerts' => alerts()]);
+    if ($do === 'mail_settings') reply_json(['ok' => true, 'mail' => mail_settings()]);
     if ($do === 'backup') {
         audit('Downloaded a backup', $me['name']);
         header('Content-Type: application/sql; charset=utf-8');
@@ -90,6 +96,23 @@ function change_lead(int $id, array $patch, string $author): void {
         $set['lost_reason'] = $patch['lost_reason'];
         $notes[] = $patch['lost_reason'] === '' ? 'Lost reason cleared' : 'Lost because: ' . $patch['lost_reason'];
     }
+    if (array_key_exists('owner_id', $patch)) {
+        $who = person_id($patch['owner_id']);
+        if ($who !== ($old['owner_id'] === null ? null : (int)$old['owner_id'])) {
+            $set['owner_id'] = $who;
+            $notes[] = $who ? 'Assigned to ' . q('SELECT name FROM crm_users WHERE id = ?', [$who])->fetchColumn() : 'No longer assigned to anyone';
+        }
+    }
+    if (array_key_exists('project', $patch) && $patch['project'] !== $old['project']) {
+        if (!in_array($patch['project'], PROJECT_STATES, true)) fail('Choose a project status from the list.');
+        $set['project'] = $patch['project'];
+        $notes[] = 'Project is now ' . strtolower($patch['project']);
+    }
+    if (array_key_exists('deadline', $patch)) {
+        $d = (string)($patch['deadline'] ?? '');
+        if ($d !== '' && !valid_date($d)) fail('Choose a valid date.');
+        if ($d !== (string)$old['deadline']) { $set['deadline'] = $d ?: null; $notes[] = $d === '' ? 'Deadline cleared' : 'Deadline set for ' . date('j M Y', strtotime($d)); }
+    }
     if (array_key_exists('amount', $patch)) {
         $a = $patch['amount'];
         if ($a !== null && (!is_numeric($a) || $a < 0 || $a > 9999999999)) fail('Enter the quote as a number.');
@@ -134,7 +157,7 @@ switch ($do) {
 
     case 'bulk':
         $ids = ids($in);
-        $patch = array_intersect_key(is_array($in['patch'] ?? null) ? $in['patch'] : [], array_flip(['stage', 'priority', 'follow_up']));
+        $patch = array_intersect_key(is_array($in['patch'] ?? null) ? $in['patch'] : [], array_flip(['stage', 'priority', 'follow_up', 'owner_id']));
         if (!$patch) fail('Choose what to change.');
         db()->beginTransaction();   // all of them change, or none
         foreach ($ids as $id) change_lead($id, $patch, $me['name']);
@@ -231,4 +254,5 @@ switch ($do) {
         audit('Password changed', $me['name']);
         reply_json(['ok' => true]);
 }
+handle_work($do, $in, $me);
 fail('Unknown request.', 404);

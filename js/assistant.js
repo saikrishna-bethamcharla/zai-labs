@@ -2,7 +2,7 @@
    ZAI LABS — Chat assistant
    Prepared answers, no AI service and no running cost.
    It answers from the lists below, and can collect an enquiry and
-   send it to the same Google Sheet as the contact form.
+   send it to the CRM, like the contact form.
 
    TO CHANGE AN ANSWER: edit SERVICES or TOPICS. Keep the wording in
    step with the FAQs on the service pages.

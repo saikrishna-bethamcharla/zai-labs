@@ -1,6 +1,6 @@
 # Setting up the Zai Labs CRM on Hostinger
 
-Your website keeps working during all of this. Until the CRM is ready, enquiries go to the Google Sheet as before.
+Your website keeps working during all of this. Enquiries are not saved until step 4 is done, so finish the setup in one go.
 
 You need PHP 8.1 or newer. In hPanel, check it under Advanced > PHP Configuration.
 
@@ -68,7 +68,7 @@ To add two-step sign-in later, set `'two_step' => true`. At your next sign-in, t
 ## 6. Test it
 
 1. Send one enquiry through the contact form and one through the chat.
-2. Check that both appear in the CRM **and** in the Google Sheet.
+2. Check that both appear in the CRM.
 
 ## 7. Turn on the daily backup
 
@@ -81,16 +81,6 @@ In hPanel, open Advanced > Cron Jobs and add a job that runs once a day:
 Use the path that File Manager shows for your account. Backups go to a `zl-crm-backups` folder next to `public_html`, and the newest 30 are kept. They are on the same server, so also download one from Settings now and then.
 
 To restore a backup, open phpMyAdmin, choose an empty database and import the file.
-
-## 8. Stop using the Google Sheet
-
-Wait two weeks. If every enquiry in the Sheet is also in the CRM, change this line in `js/enquiry.js`:
-
-```js
-const ZL_SHEET = '';
-```
-
-The `?v=` number on `enquiry.js` must go up in every page at the same time, so that browsers load the new file. Update the privacy page too, because it mentions the Google Sheet.
 
 ## Seeing where enquiries come from
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 define('ZL_CRM', 1);
 require __DIR__ . '/lib/boot.php';
 
-const VER = '20270111';
+const VER = '20270112';
 headers_private();
 header('Content-Type: text/html; charset=UTF-8');
 

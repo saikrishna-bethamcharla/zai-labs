@@ -1,6 +1,6 @@
 <?php
 /* Zai Labs: saves an enquiry from the contact form or the chat into the CRM.
-   Until the CRM is set up it answers 503, and the website uses the Google Sheet. */
+   Until the CRM is set up it answers 503. */
 declare(strict_types=1);
 define('ZL_CRM', 1);
 require __DIR__ . '/crm/lib/boot.php';

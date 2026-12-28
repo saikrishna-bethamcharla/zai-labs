@@ -4293,6 +4293,7 @@ main:focus { outline: none; }
 .case-gallery.is-tall { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .case-gallery img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; }
 .case-gallery.is-tall img { aspect-ratio: 4 / 5; }
+.case-gallery.is-print img { aspect-ratio: auto; height: auto; }
 .case-gallery figcaption, .case-film p { margin-top: 0.8rem; font-size: 0.95rem; color: var(--muted); }
 .case-film { max-width: 900px; margin: 3.5rem 0 0 auto; }
 .case-film strong { color: var(--text); font-weight: 600; }

@@ -98,7 +98,7 @@
     ['vasudha', 'Vasudha Pharma', [-44, -52], 'A company website in English and Hindi for Vasudha Pharma Chem.', 'vasudha-pharma.html', 'Read the case study'],
     ['pranic', 'Pranic Healing', [0, -56], 'The website of the Pranic Healing AP and Telangana chapter, with courses and session booking.', 'pranic-healing.html', 'See the project'],
     ['mathdiya', 'Math Diya', [-20, 68], 'A website for live online maths classes, with a 3D mascot that guides parents.', 'math-diya.html', 'Read the case study'],
-    ['ghats', 'Eastern Ghats calendar', [240, -58], 'A 2027 desk calendar with a scene for each product. Work in progress.', 'eastern-ghats.html', 'See the work so far'],
+    ['ghats', 'Eastern Ghats calendar', [240, -58], 'A 2027 desk calendar with a scene for each product.', 'eastern-ghats.html', 'See the calendar'],
     ['neo-belva', 'Neo Belva', [180, 72], 'Kushi, a photorealistic AI character, and a brand film for a child development centre in Hyderabad.', 'neo-belva.html', 'Read the case study'],
     ['abacus', 'Abacus Campus', [106, -52], 'A promotional film that moves from pencil drawings to a real classroom.', 'project.html?p=abacus-campus', 'Watch the film'],
     ['door-1147', 'The Door at 11:47', [70, -46], 'A suspense-thriller micro-drama made with generative AI.', 'project.html?p=door-1147', 'Watch the trailer'],

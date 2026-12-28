@@ -13,6 +13,8 @@ button:hover { border-color: #0b63a5; background: #e4f0fa; }
 button.is-main { border-color: #0b63a5; background: #0b63a5; color: #fff; }
 button.is-main:hover { background: #084c80; }
 :focus-visible { outline: 3px solid #f08a24; outline-offset: 2px; }
+main > h1 + p { margin-top: 0.6rem; }
+.lines { white-space: pre-line; }
 .state { margin-bottom: 1.4rem; padding: 0.6rem 0.9rem; border-radius: 8px; background: #fdecc8; font-weight: 600; }
 .state.is-good { background: #d6efdd; }
 header { display: flex; justify-content: space-between; gap: 2rem; }

@@ -6,7 +6,7 @@ require __DIR__ . '/lib/boot.php';
 require __DIR__ . '/lib/alert.php';
 require __DIR__ . '/lib/work.php';
 
-const VER = '20270114';
+const VER = '20270115';
 headers_private();
 header('Content-Type: text/html; charset=UTF-8');
 function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }

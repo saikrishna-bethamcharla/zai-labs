@@ -785,7 +785,7 @@ window.ZLCRM = function (root, store, opts) {
   /* ---------- quotes, invoices, projects, tasks and messages (js/crm-work.js) ---------- */
   var work = opts.work && window.ZLCRMWork({
     el: el, put: put, button: button, select: select, dialog: dialog, tell: tell, failed: failed, openLead: openLead, money: money, nice: nice, due: due, today: today, plus: plus,
-    phone: phoneDigits, byId: byId, swap: swap, change: change, store: store, leads: function () { return leads; }, redraw: function () { draw(); }
+    phone: phoneDigits, byId: byId, swap: swap, change: change, store: store, demo: opts.demo, leads: function () { return leads; }, redraw: function () { draw(); }
   });
 
   /* ---------- dashboard (js/crm-dash.js) ---------- */
@@ -869,6 +869,10 @@ window.ZLCRM = function (root, store, opts) {
   }
 
   /* ---------- start ---------- */
+  if (opts.ready) opts.ready(function () {
+    root.querySelectorAll('dialog[open]').forEach(function (d) { d.close(); });
+    refresh();
+  });
   refresh().then(function () { if (fromHash()) show(fromHash()); }).catch(function (e) { main.textContent = ''; put(main, el('p', 'crm-empty', e.message)); });
   // Look for new enquiries when you come back to this tab
   if (!opts.demo) document.addEventListener('visibilitychange', function () {

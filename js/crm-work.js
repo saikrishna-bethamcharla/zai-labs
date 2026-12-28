@@ -16,6 +16,7 @@ window.ZLCRMWork = function (ui) {
       return r;
     });
   }
+  function brand() { return ui.demo ? W.company.name : 'Zai Labs'; }
   function people() { return W.team.filter(function (p) { return p.active; }); }
   function person(id) { return (W.team.filter(function (p) { return p.id === id; })[0] || {}).name || ''; }
   function peopleOptions() { return [['', 'Nobody']].concat(people().map(function (p) { return [p.id, p.name]; })); }
@@ -85,12 +86,12 @@ window.ZLCRMWork = function (ui) {
     var acts = put(f, el('div', 'crm-dialog-acts'));
     put(acts, button('crm-btn', 'Copy', function () { navigator.clipboard.writeText(box.value).then(function () { ui.tell('Message copied'); }, function () { box.select(); ui.tell('Press Ctrl and C to copy.', true); }); }));
     var a = ways.length ? put(acts, el('a', 'crm-btn is-main')) : null;
-    if (a) a.addEventListener('click', function () { setTimeout(function () { d.close(); }, 50); });
+    if (a) a.addEventListener('click', function (e) { if (ui.demo) { e.preventDefault(); ui.tell('In the real CRM, this opens ' + (how === 'whatsapp' ? 'WhatsApp' : 'your email') + ' with the message ready.'); } setTimeout(function () { d.close(); }, 50); });
     function link() {
       if (!a) return;
       a.textContent = how === 'whatsapp' ? 'Open in WhatsApp' : 'Open in email';
       a.href = how === 'whatsapp' ? 'https://wa.me/' + digits + '?text=' + encodeURIComponent(box.value)
-        : 'mailto:' + encodeURIComponent(l.email).replace('%40', '@') + '?subject=' + encodeURIComponent(topic || 'Your enquiry to Zai Labs') + '&body=' + encodeURIComponent(box.value.replace(/\n/g, '\r\n'));
+        : 'mailto:' + encodeURIComponent(l.email).replace('%40', '@') + '?subject=' + encodeURIComponent(topic || 'Your enquiry to ' + brand()) + '&body=' + encodeURIComponent(box.value.replace(/\n/g, '\r\n'));
       if (how === 'whatsapp') { a.target = '_blank'; a.rel = 'noopener'; } else a.removeAttribute('target');
     }
     link();
@@ -164,13 +165,13 @@ window.ZLCRMWork = function (ui) {
     function status(to, said) { return send('doc_status', { id: id, status: to }).then(function () { ui.tell(said); redo(); }).catch(ui.failed); }
     function share() {
       var q = x.kind === 'quote';
-      message(l, 'whatsapp', 'Hi ' + (x.to.name || l.name).split(' ')[0] + ', here is ' + (q ? 'our quote' : 'your invoice') + ' for ' + money(q ? x.total : left(x) || x.total) + (x.title ? ' for ' + x.title : '') + ':\n' + x.url +
-        (q ? '\n\nYou can accept it on that page. Please ask if anything is unclear.' : '') + '\n\nZai Labs', word(x) + ' ' + x.number + ' from Zai Labs');
+      message(l, 'whatsapp', 'Hi ' + (x.to.name || l.name).split(' ')[0] + ', here is ' + (q ? 'our quote' : 'your invoice') + ' for ' + money(q ? x.total : left(x) || x.total) + (x.title ? ' for ' + x.title : '') + ':\n' + (x.link || x.url) +
+        (q ? '\n\nYou can accept it on that page. Please ask if anything is unclear.' : '') + '\n\n' + brand(), word(x) + ' ' + x.number + ' from ' + brand());
     }
     var see = put(acts, el('a', 'crm-btn', 'View or save as PDF'));
     see.href = x.url;
     see.target = '_blank';
-    see.rel = 'noopener';
+    see.rel = ui.demo ? 'opener' : 'noopener';   // the demo page reads its sample from this tab
     if (x.status === 'Draft') {
       act('Send to customer', function () {
         sure('Send ' + x.number + '?', 'It cannot be edited after this. Next, you choose WhatsApp or email.', 'Continue', function () {
@@ -357,7 +358,108 @@ window.ZLCRMWork = function (ui) {
     d.showModal();
   }
 
+  /* ---------- parts of the Settings screen, shared by the real CRM and the demo ---------- */
+  var opened = {};
+  function folds(ui) {
+    return function (title, text) {
+      var s = put(ui.main, el('details', 'crm-block crm-fold'));
+      put(put(s, el('summary')), el('h2', '', title));
+      s.open = !!opened[title];
+      s.addEventListener('toggle', function () { opened[title] = s.open; });
+      if (text) put(s, el('p', 'crm-help', text));
+      return s;
+    };
+  }
+  function settings(ui, block) {
+    function form(parent) { var f = put(parent, el('form', 'crm-form')); f.noValidate = true; return f; }
+    function field(f, id, label, value, rows) {
+      var w = put(f, el('div')), l = put(w, el('label', '', label)), i = put(w, el(rows ? 'textarea' : 'input'));
+      if (rows) i.rows = rows;
+      i.id = l.htmlFor = 'crm-s-' + id;
+      i.value = value || '';
+      i.autocomplete = 'off';
+      return i;
+    }
+    function check(f, label, on) { var l = put(f, el('label', 'crm-check')), i = put(l, el('input')); i.type = 'checkbox'; i.checked = on; put(l, el('span', '', label)); return i; }
+    function saveButton(f) { put(f, el('button', 'crm-btn is-main', 'Save')).type = 'submit'; }
+
+    /* automatic emails */
+    var au = block('Automatic emails', 'The reply goes to each person who sends an enquiry, at most once a day. Use {name} and {service} where those words should appear. Their answers go to your company email.'), af = form(au);
+    ui.work.ask('mail_settings').then(function (r) {
+      var on = check(af, 'Reply to each new enquiry', r.mail.auto.on), sub = field(af, 'auto-sub', 'Subject', r.mail.auto.subject), text = field(af, 'auto-text', 'Message', r.mail.auto.text, 9);
+      var day = check(af, 'Email me a plan for the day each morning, when something is due', r.mail.daily);
+      saveButton(af);
+      af.addEventListener('submit', function (e) { e.preventDefault(); ui.work.ask('mail_settings', { auto: on.checked, subject: sub.value, text: text.value, daily: day.checked }).then(function () { ui.tell('Saved'); }).catch(ui.failed); });
+    }).catch(function (e) { put(af, el('p', 'crm-empty', e.message)); });
+
+    /* company details */
+    var co = block('Company details on quotes and invoices', 'These appear on every quote and invoice, including ones you have already sent.'), cf = form(co), c = ui.work.get().company, get = {};
+    [['name', 'Company name'], ['address', 'Address', 3], ['cin', 'CIN'], ['phone', 'Phone'], ['email', 'Email'], ['pay', 'How to pay (bank account or UPI, shown on invoices)', 4], ['quote_terms', 'Terms on quotes', 4], ['invoice_terms', 'Terms on invoices', 3]]
+      .forEach(function (x) { get[x[0]] = field(cf, 'co-' + x[0], x[1], c[x[0]], x[2]); });
+    saveButton(cf);
+    cf.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = {};
+      Object.keys(get).forEach(function (k) { v[k] = get[k].value; });
+      ui.work.send('company', v).then(function () { ui.tell('Saved'); }).catch(ui.failed);
+    });
+
+    /* message templates */
+    var te = block('Message templates', 'Choose one when you press WhatsApp or Email on a lead. {name}, {service} and {company} are filled in for you.'), tf = form(te), rows = [];
+    var box = put(tf, el('div', 'crm-form'));
+    function template(t) {
+      var w = put(box, el('fieldset', 'crm-template')), n = 'tp' + Math.random().toString(36).slice(2), r = { name: field(w, n, 'Name', t.name), text: field(w, n + 't', 'Message', t.text, 4) };
+      put(w, ui.button('crm-link is-bad', 'Remove', function () { rows.splice(rows.indexOf(r), 1); w.remove(); })).setAttribute('aria-label', 'Remove template ' + t.name);
+      rows.push(r);
+      return r;
+    }
+    ui.work.get().templates.forEach(template);
+    put(tf, ui.button('crm-link', 'Add a template', function () { template({ name: '', text: '' }).name.focus(); }));
+    saveButton(tf);
+    tf.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (rows.some(function (r) { return !r.name.value.trim() || !r.text.value.trim(); })) return ui.tell('Give each template a name and a message.', true);
+      ui.work.send('templates', { list: rows.map(function (r) { return { name: r.name.value, text: r.text.value }; }) }).then(function () { ui.tell('Saved'); }).catch(ui.failed);
+    });
+
+    /* team */
+    var tm = block('Team', 'Members can work with leads, quotes, invoices and projects. Only owners can delete leads, download backups and change these settings.'), ul = put(tm, el('ul', 'crm-views')), mine = ui.work.get().me.id;
+    function shareLink(name, link) {
+      var d = ui.dialog('Send this link to ' + name);
+      put(d, el('p', '', 'They open it to choose their own password. It works once, for 7 days. Send it only to them.'));
+      var i = put(d, el('input'));
+      i.readOnly = true;
+      i.value = link;
+      i.setAttribute('aria-label', 'Link for ' + name);
+      var acts = put(d, el('div', 'crm-dialog-acts'));
+      put(acts, ui.button('crm-btn is-main', 'Copy link', function () { navigator.clipboard.writeText(link).then(function () { ui.tell('Link copied'); }, function () { i.select(); }); }));
+      put(acts, ui.button('crm-btn', 'Done', function () { d.close(); }));
+      d.showModal();
+    }
+    ui.work.get().team.forEach(function (p) {
+      var li = put(ul, el('li')), who = put(li, el('span', 'crm-person')), acts = put(li, el('span', 'crm-person-acts'));
+      put(who, el('strong', '', p.name));
+      put(who, el('small', '', p.email + ', ' + (p.role === 'owner' ? 'owner' : 'member') + (!p.active ? ', no access' : p.waiting ? ', has not chosen a password yet' : '')));
+      if (p.id === mine) return put(acts, el('span', '', 'You'));
+      function change(patch, said) { ui.work.send('team_change', Object.assign({ id: p.id }, patch)).then(function () { ui.tell(said); }).catch(ui.failed); }
+      if (p.active) {
+        put(acts, ui.button('crm-link', p.waiting ? 'New link' : 'Reset password', function () { ui.work.send('team_link', { id: p.id }).then(function (r) { shareLink(p.name, r.link); }).catch(ui.failed); }));
+        put(acts, ui.button('crm-link', p.role === 'owner' ? 'Make member' : 'Make owner', function () { change({ role: p.role === 'owner' ? 'member' : 'owner' }, 'Access changed'); }));
+        put(acts, ui.button('crm-link is-bad', 'Remove access', function () { change({ active: false }, p.name + ' can no longer sign in'); }));
+      } else put(acts, ui.button('crm-link', 'Let in again', function () { change({ active: true }, p.name + ' can sign in again'); }));
+    });
+    var pf = form(tm), pn = field(pf, 'p-name', 'Name'), pe = field(pf, 'p-email', 'Email');
+    pe.type = 'email';
+    put(pf, el('button', 'crm-btn', 'Add a person')).type = 'submit';
+    pf.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = pn.value.trim();
+      ui.work.send('team_add', { name: name, email: pe.value, role: 'member' }).then(function (r) { shareLink(name, r.link); }).catch(ui.failed);
+    });
+  }
+
   return {
+    folds: folds, settings: settings, ask: function (a, d) { return ui.store.work(a, d); },
     set: function (w) { W = w; }, get: function () { return W; }, send: send, people: people, person: person, peopleOptions: peopleOptions,
     message: message, today: today_, lead: lead, projects: projects, billing: billing
   };

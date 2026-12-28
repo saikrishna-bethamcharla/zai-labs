@@ -449,13 +449,13 @@
 .crm-fold summary::after { content: ''; width: 9px; height: 9px; margin-right: 0.5rem; border-right: 2px solid var(--soft); border-bottom: 2px solid var(--soft); transform: rotate(45deg); }
 .crm-fold[open] summary::after { transform: rotate(225deg); }
 .crm-template { display: grid; gap: 0.6rem; margin: 0; padding: 0 0 0.8rem; border: 0; border-bottom: 1px solid var(--line); }
-.crm-template .crm-link { justify-self: start; }
+.crm-template .crm-link, .crm-form > .crm-link { justify-self: start; }
 .crm-person small { display: block; color: var(--soft); }
 .crm-person-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 1rem; }
 .crm-views + .crm-form { margin-top: 1.2rem; }
 @media (max-width: 680px) {
-  .crm-page .crm-tabs { overflow-x: auto; scrollbar-width: none; }
-  .crm-page .crm-tabs button { flex: 1 0 auto; padding: 0 0.7rem; }
+  .crm .crm-tabs { overflow-x: auto; scrollbar-width: none; }
+  .crm .crm-tabs button { flex: 1 0 auto; padding: 0 0.7rem; }
   .crm-line { grid-template-columns: 1fr 1fr; }
   .crm-line > div:first-child { grid-column: 1 / -1; }
   .crm-line output { grid-column: 1; }

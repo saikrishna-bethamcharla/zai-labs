@@ -12,14 +12,17 @@ ini_set('log_errors', '1');
 const STAGES = ['New', 'Contacted', 'Quoted', 'Won', 'Lost'];
 // Days a lead may wait in a stage, with no follow-up planned, before the CRM points it out. 0 means never.
 const LIMITS = ['New' => 1, 'Contacted' => 4, 'Quoted' => 7];
+const PRIORITIES = ['High', 'Normal', 'Low'];
+const LOST_REASONS = ['Price', 'No reply', 'Chose someone else', 'Timing', 'Not a fit', 'Other'];
 const FIELD_MAX = ['name' => 100, 'company' => 120, 'email' => 254, 'phone' => 30, 'service' => 80, 'details' => 5000,
     'budget' => 60, 'timeline' => 60, 'reply_by' => 30, 'source' => 150, 'source_page' => 80];
 
 /* ---------- settings and database ---------- */
+function config_file(): string { return getenv('ZL_CRM_CONFIG') ?: dirname(__DIR__, 3) . '/zl-crm-config.php'; }
 function config(): ?array {
     static $cfg = false;
     if ($cfg !== false) return $cfg;
-    $file = getenv('ZL_CRM_CONFIG') ?: dirname(__DIR__, 3) . '/zl-crm-config.php';
+    $file = config_file();
     $cfg = is_file($file) ? require $file : null;
     if (!is_array($cfg) || empty($cfg['db_name']) || empty($cfg['db_user']) || strlen($cfg['secret'] ?? '') < 24) $cfg = null;
     return $cfg;
@@ -61,7 +64,8 @@ function schema(): array {
             email VARCHAR(254) NOT NULL DEFAULT "", phone VARCHAR(30) NOT NULL DEFAULT "", service VARCHAR(80) NOT NULL DEFAULT "",
             details TEXT NOT NULL, budget VARCHAR(60) NOT NULL DEFAULT "", timeline VARCHAR(60) NOT NULL DEFAULT "",
             reply_by VARCHAR(30) NOT NULL DEFAULT "", source VARCHAR(150) NOT NULL DEFAULT "", source_page VARCHAR(80) NOT NULL DEFAULT "",
-            channel VARCHAR(20) NOT NULL DEFAULT "form", stage VARCHAR(20) NOT NULL DEFAULT "New", amount DECIMAL(12,2) NULL,
+            channel VARCHAR(20) NOT NULL DEFAULT "form", stage VARCHAR(20) NOT NULL DEFAULT "New", priority VARCHAR(10) NOT NULL DEFAULT "Normal",
+            lost_reason VARCHAR(40) NOT NULL DEFAULT "", amount DECIMAL(12,2) NULL,
             follow_up DATE NULL, stage_at DATETIME NULL, import_hash CHAR(64) NULL UNIQUE, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL,
             KEY created (created_at))' . $end,
         'crm_history' => 'CREATE TABLE IF NOT EXISTS crm_history (
@@ -79,14 +83,18 @@ function install(): void { foreach (schema() as $sql) db()->exec($sql); }
 function upgrade(): void {
     $has = fn(string $c) => (bool)q("SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'crm_leads' AND column_name = ?", [$c])->fetch();
     if (!q("SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'crm_settings'")->fetch()) db()->exec(schema()['crm_settings']);
-    if ($has('stage_at')) return;
-    try {
-        db()->exec('ALTER TABLE crm_leads ADD COLUMN stage_at DATETIME NULL AFTER follow_up');
-    } catch (PDOException $e) {
-        if ($has('stage_at')) return;   // another request added it a moment ago
-        throw $e;
-    }
-    q("UPDATE crm_leads l SET stage_at = (SELECT MAX(h.created_at) FROM crm_history h WHERE h.lead_id = l.id AND h.kind = 'change' AND h.body LIKE 'Moved from %')");
+    $add = function (string $c, string $how) use ($has): bool {
+        if ($has($c)) return false;
+        try { db()->exec("ALTER TABLE crm_leads ADD COLUMN $c $how"); }
+        catch (PDOException $e) {
+            if ($has($c)) return false;   // another request added it a moment ago
+            throw $e;
+        }
+        return true;
+    };
+    $add('priority', "VARCHAR(10) NOT NULL DEFAULT 'Normal' AFTER stage");
+    $add('lost_reason', "VARCHAR(40) NOT NULL DEFAULT '' AFTER priority");
+    if ($add('stage_at', 'DATETIME NULL AFTER follow_up')) q("UPDATE crm_leads l SET stage_at = (SELECT MAX(h.created_at) FROM crm_history h WHERE h.lead_id = l.id AND h.kind = 'change' AND h.body LIKE 'Moved from %')");
 }
 function limits(): array {
     $saved = json_decode((string)q("SELECT v FROM crm_settings WHERE k = 'limits'")->fetchColumn(), true);
@@ -210,7 +218,7 @@ function valid_date(string $d): bool {
 function lead_out(array $r): array {
     return ['id' => (int)$r['id'], 'amount' => $r['amount'] === null ? null : (float)$r['amount'], 'follow_up' => $r['follow_up'] ?? '', 'stage_at' => $r['stage_at'] ?? $r['created_at']]
         + array_intersect_key($r, array_flip(['name', 'company', 'email', 'phone', 'service', 'details', 'budget', 'timeline', 'reply_by',
-            'source', 'source_page', 'channel', 'stage', 'created_at']));
+            'source', 'source_page', 'channel', 'stage', 'priority', 'lost_reason', 'created_at']));
 }
 function insert_lead(array $f): int {
     $f += ['channel' => 'form', 'stage' => 'New', 'created_at' => now(), 'updated_at' => now()];
@@ -219,14 +227,14 @@ function insert_lead(array $f): int {
     return (int)db()->lastInsertId();
 }
 
-function reply_json(array $out, int $status = 200): never {
+function send_json(array $out, int $status = 200): void {
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
     header('X-Content-Type-Options: nosniff');
     echo json_encode($out, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
-    exit;
 }
+function reply_json(array $out, int $status = 200): never { send_json($out, $status); exit; }
 
 /* ---------- backup: leads and history as SQL that phpMyAdmin can import ---------- */
 function backup_sql(callable $write): void {

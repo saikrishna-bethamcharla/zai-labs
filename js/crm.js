@@ -17,7 +17,14 @@ window.ZLCRM = function (root, store, opts) {
   var SOURCES = ['Google', 'Instagram', 'Facebook', 'LinkedIn', 'YouTube', 'WhatsApp', 'Referral', 'Phone call', 'Walk-in', 'Event'];
   var UNKNOWN = 'Direct or unknown';
 
-  var leads = [], limits = {}, view = 'today', open = 0, filter = { text: '', stage: '', service: '', source: '' }, shown = 100;
+  var PRIORITIES = ['High', 'Normal', 'Low'];
+  var REASONS = ['Price', 'No reply', 'Chose someone else', 'Timing', 'Not a fit', 'Other'];
+  var DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  var TIMES = ['Morning (6 to 12)', 'Afternoon (12 to 5)', 'Evening (5 to 9)', 'Night (9 to 6)'];
+
+  var leads = [], limits = {}, view = 'today', open = 0, shown = 100;
+  var prefs = {}, filter = blank(), sort = { by: 'created_at', down: true }, picked = {}, more = false;
+  function blank() { return { text: '', is: {}, from: '', to: '', follow: '' }; }
   var MODE = opts.demo ? 'zl-crm-demo-mode' : 'zl-crm-mode', mode = opts.demo ? 'board' : 'list';
   try { mode = localStorage.getItem(MODE) || mode; } catch (e) {}
 
@@ -71,6 +78,20 @@ window.ZLCRM = function (root, store, opts) {
     if (known) return known[1];
     return SOURCES.filter(function (x) { return x.toLowerCase() === s; })[0] || s;
   }
+  // Every way leads can be split up: name, the group a lead belongs to, and the order of the groups when it is fixed
+  var DIMS = {
+    stage: ['Stage', function (l) { return l.stage; }, STAGES],
+    service: ['Service', function (l) { return l.service || 'Not decided'; }],
+    source: ['Source', sourceOf],
+    priority: ['Priority', function (l) { return l.priority; }, PRIORITIES],
+    budget: ['Budget', function (l) { return l.budget || 'Not given'; }],
+    timeline: ['Needed', function (l) { return l.timeline || 'Not given'; }],
+    channel: ['Came from', function (l) { return CHANNELS[l.channel] || l.channel; }],
+    weekday: ['Day of the week', function (l) { return DAYS[(date(l.created_at).getDay() + 6) % 7]; }, DAYS],
+    daytime: ['Time of day', function (l) { var h = +l.created_at.slice(11, 13); return TIMES[h < 6 || h >= 21 ? 3 : h < 12 ? 0 : h < 17 ? 1 : 2]; }, TIMES],
+    lost_reason: ['Lost reason', function (l) { return l.stage === 'Lost' ? l.lost_reason || 'No reason given' : null; }]
+  };
+  function savePrefs() { return store.prefs(prefs).catch(failed); }
   function byId(id) { return leads.filter(function (l) { return l.id === id; })[0]; }
   function swap(l) { leads = leads.map(function (x) { return x.id === l.id ? l : x; }); }
 
@@ -82,7 +103,7 @@ window.ZLCRM = function (root, store, opts) {
   var nav = put(bar, el('div', 'crm-tabs'));
   nav.setAttribute('role', 'group');
   nav.setAttribute('aria-label', 'Screens');
-  var TABS = [['today', 'Today'], ['leads', 'Leads'], ['reports', 'Reports']].concat([['tools', 'Settings']]);
+  var TABS = [['today', 'Today'], ['leads', 'Leads'], ['dashboard', 'Dashboard']].concat([['tools', 'Settings']]);
   var tabs = TABS.map(function (t) {
     var b = put(nav, button('', t[1], function () { view = t[0]; openLead(0); }));
     b.dataset.view = t[0];
@@ -147,7 +168,7 @@ window.ZLCRM = function (root, store, opts) {
     root.classList.toggle('has-open', !!open);
     main.textContent = '';
     main.classList.remove('is-board');
-    ({ today: todayView, leads: leadsView, reports: reportsView, tools: toolsView })[view]();
+    ({ today: todayView, leads: leadsView, dashboard: function () { dash.show(main); }, tools: toolsView })[view]();
     drawn = view + (view === 'leads' ? mode : '');
     var spot = place[drawn] || { top: 0, across: 0, downs: [] };
     main.scrollTop = spot.top;
@@ -203,14 +224,36 @@ window.ZLCRM = function (root, store, opts) {
   }
 
   function matching() {
-    var t = filter.text.trim().toLowerCase(), digits = t.replace(/\D/g, '');
+    var t = filter.text.trim().toLowerCase(), digits = t.replace(/\D/g, ''), now = today(), week = plus(7);
+    var is = Object.keys(filter.is).filter(function (k) { return filter.is[k] && DIMS[k] && !(k === 'stage' && mode === 'board'); });
     return leads.filter(function (l) {
-      if (filter.stage && mode === 'list' && l.stage !== filter.stage) return false;
-      if (filter.source && sourceOf(l) !== filter.source) return false;
-      if (filter.service && l.service !== filter.service) return false;
+      if (is.some(function (k) { return DIMS[k][1](l) !== filter.is[k]; })) return false;
+      var got = l.created_at.slice(0, 10), f = l.follow_up;
+      if (filter.from && got < filter.from || filter.to && got > filter.to) return false;
+      if (filter.follow && (!active(l) || !(filter.follow === 'none' ? !f : filter.follow === 'planned' ? f : filter.follow === 'late' ? f && f < now : filter.follow === 'today' ? f === now : f >= now && f <= week))) return false;
       if (!t) return true;
       return [l.name, l.company, l.email, l.service, l.details].join(' ').toLowerCase().indexOf(t) !== -1 ||
         (digits.length > 3 && l.phone.replace(/\D/g, '').indexOf(digits) !== -1);
+    });
+  }
+  // Column title, what to sort by, and whether the first press sorts from the top down
+  var COLS = {
+    name: ['Name', function (l) { return l.name; }],
+    stage: ['Stage', function (l) { return STAGES.indexOf(l.stage); }],
+    priority: ['Priority', function (l) { return PRIORITIES.indexOf(l.priority); }],
+    service: ['Service', function (l) { return l.service; }],
+    source: ['Source', function (l) { var s = sourceOf(l); return s === UNKNOWN ? '' : s; }],
+    created_at: ['Received', function (l) { return l.created_at; }, true],
+    follow_up: ['Follow up', function (l) { return active(l) ? l.follow_up : ''; }],
+    amount: ['Quote', function (l) { return l.amount; }, true]
+  };
+  function sorted(list) {
+    var get = COLS[sort.by][1], way = sort.down ? -1 : 1;
+    return list.slice().sort(function (a, b) {
+      var x = get(a), y = get(b), nx = x === '' || x == null, ny = y === '' || y == null;
+      if (nx || ny) return nx && ny ? 0 : nx ? 1 : -1;   // empty ones stay at the end either way
+      var c = typeof x === 'number' ? x - y : x.localeCompare(y, 'en', { sensitivity: 'base', numeric: true });
+      return c * way || (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : 0);
     });
   }
   function select(label, options, value, fn) {
@@ -231,12 +274,18 @@ window.ZLCRM = function (root, store, opts) {
     find.placeholder = 'Search name, company, phone or project';
     find.setAttribute('aria-label', 'Search leads');
     find.value = filter.text;
-    var used = SERVICES.concat(leads.map(function (l) { return l.service; })).filter(function (s, i, a) { return s && a.indexOf(s) === i; });
-    if (mode === 'list') put(tools, select('Stage', [['', 'All stages']].concat(STAGES.map(function (s) { return [s, s]; })), filter.stage, function (v) { filter.stage = v; list(); }));
-    put(tools, select('Service', [['', 'All services']].concat(used.map(function (s) { return [s, s]; })), filter.service, function (v) { filter.service = v; list(); }));
-    var from = leads.map(sourceOf).filter(function (s, i, a) { return a.indexOf(s) === i; }).sort();
-    if (filter.source && from.indexOf(filter.source) < 0) from.push(filter.source);
-    put(tools, select('Source', [['', 'All sources']].concat(from.map(function (s) { return [s, s]; })), filter.source, function (v) { filter.source = v; list(); }));
+    function pick(k, all, into) {
+      var d = DIMS[k], have = (d[2] || leads.map(d[1])).filter(function (v, i, a) { return v != null && a.indexOf(v) === i; });
+      if (!d[2]) have.sort();
+      if (filter.is[k] && have.indexOf(filter.is[k]) < 0) have.push(filter.is[k]);
+      put(into, select(d[0], [['', all]].concat(have.map(function (v) { return [v, v]; })), filter.is[k] || '', function (v) { filter.is[k] = v; changed(); }));
+    }
+    if (mode === 'list') pick('stage', 'All stages', tools);
+    pick('service', 'All services', tools);
+    pick('source', 'All sources', tools);
+    var moreBtn = put(tools, button('crm-btn', 'More filters', function () { more = !more; draw(); main.querySelector('.crm-more-btn').focus(); }));
+    moreBtn.classList.add('crm-more-btn');
+    moreBtn.setAttribute('aria-expanded', String(more));
     var how = put(tools, el('div', 'crm-switch'));
     how.setAttribute('role', 'group');
     how.setAttribute('aria-label', 'Show leads as');
@@ -244,21 +293,206 @@ window.ZLCRM = function (root, store, opts) {
       var b = put(how, button('', x[1], function () { setMode(x[0]); main.querySelector('.crm-switch [aria-pressed="true"]').focus(); }));
       b.setAttribute('aria-pressed', String(mode === x[0]));
     });
-    put(tools, button('crm-btn', 'Export', function () { exportCsv(matching()); }));
+    if (more) {
+      var extra = put(main, el('div', 'crm-filters crm-more'));
+      pick('priority', 'Any priority', extra);
+      put(extra, select('Follow-up', [['', 'Any follow-up'], ['late', 'Overdue'], ['today', 'Due today'], ['week', 'In the next 7 days'], ['planned', 'Any date planned'], ['none', 'None planned']], filter.follow, function (v) { filter.follow = v; changed(); }));
+      pick('budget', 'Any budget', extra);
+      [['from', 'Received from'], ['to', 'to']].forEach(function (x) {
+        var w = put(extra, el('div', 'crm-date')), lab = put(w, el('label', '', x[1])), i = put(w, el('input'));
+        i.type = 'date';
+        i.id = lab.htmlFor = 'crm-got-' + x[0];
+        i.value = filter[x[0]];
+        i.addEventListener('change', function () { filter[x[0]] = i.value; changed(); });
+      });
+    }
+    var chips = put(main, el('div', 'crm-chips'));
     var out = put(main, el('div', 'crm-out'));
     main.classList.toggle('is-board', mode === 'board');
-    find.addEventListener('input', function () { filter.text = find.value; shown = 100; list(); });
+    find.addEventListener('input', function () { filter.text = find.value; changed(); });
+    function changed() { shown = 100; list(); }
+
+    // Saved views, and any filter that has no box of its own on screen
+    function paintChips() {
+      chips.textContent = '';
+      var views = prefs.views || [];
+      if (views.length) put(chips, select('Saved views', [['', 'Saved views']].concat(views.map(function (v, i) { return [i, v.name]; })), '', function (i) {
+        var v = views[i];
+        if (!v) return;
+        filter = Object.assign(blank(), JSON.parse(JSON.stringify(v.filter)));
+        filter.is = Object.assign({}, filter.is);   // the server sends an empty one back as a list
+        sort = COLS[v.sort.by] ? { by: v.sort.by, down: !!v.sort.down } : sort;
+        shown = 100;
+        draw();
+        tell('Showing ' + v.name);
+      }));
+      var shownBoxes = ['stage', 'service', 'source'].concat(more ? ['priority', 'budget'] : []);
+      function chip(text, off) {
+        var b = put(chips, button('crm-chip', text, function () { off(); shown = 100; draw(); }));
+        b.setAttribute('aria-label', 'Remove filter: ' + text);
+      }
+      Object.keys(filter.is).forEach(function (k) {
+        if (filter.is[k] && DIMS[k] && shownBoxes.indexOf(k) < 0) chip(DIMS[k][0] + ': ' + filter.is[k], function () { filter.is[k] = ''; });
+      });
+      if (!more && filter.follow) chip('Follow-up: ' + { late: 'overdue', today: 'due today', week: 'next 7 days', planned: 'planned', none: 'none planned' }[filter.follow], function () { filter.follow = ''; });
+      if (!more && (filter.from || filter.to)) chip('Received ' + (filter.from ? 'from ' + nice(filter.from) + (filter.to ? ' ' : '') : '') + (filter.to ? 'to ' + nice(filter.to) : ''), function () { filter.from = filter.to = ''; });
+      if (filtering()) {
+        put(chips, button('crm-link', 'Clear filters', function () { filter = blank(); shown = 100; draw(); }));
+        put(chips, button('crm-link', 'Save this view', saveView));
+      }
+      if (views.length) put(chips, button('crm-link', 'Edit views', editViews));
+    }
     function list() {
+      paintChips();
       out.textContent = '';
-      var hits = matching();
-      put(out, el('p', 'crm-count', hits.length === 1 ? '1 lead' : hits.length + ' leads'));
-      if (!hits.length) return put(out, el('p', 'crm-empty', leads.length ? 'No lead matches. Try fewer words or another stage.' : 'No leads yet. Enquiries from your website will appear here.'));
+      var hits = sorted(matching()), sum = hits.reduce(function (n, l) { return n + (l.amount || 0); }, 0);
+      var line = put(out, el('div', 'crm-count'));
+      put(line, el('p', '', (hits.length === 1 ? '1 lead' : hits.length + ' leads') + (sum ? ', quotes worth ' + money(sum) : '')));
+      if (hits.length) put(line, button('crm-link', 'Export to a spreadsheet', function () { exportCsv(hits); }));
+      if (!hits.length) return put(out, el('p', 'crm-empty', leads.length ? 'No lead matches. Try fewer words or clear a filter.' : 'No leads yet. Enquiries from your website will appear here.'));
       if (mode === 'board') return boardView(out, hits);
-      var ul = put(out, el('ul', 'crm-list'));
-      hits.slice(0, shown).forEach(function (l) { row(ul, l, 'all'); });
-      if (hits.length > shown) put(out, button('crm-btn', 'Show more', function () { shown += 200; list(); }));
+      tableView(out, hits, list);
     }
     list();
+  }
+  function filtering() { return !!(filter.text.trim() || filter.from || filter.to || filter.follow || Object.keys(filter.is).some(function (k) { return filter.is[k]; })); }
+  function saveView() {
+    var d = dialog('Save this view'), f = put(d, el('form', 'crm-form'));
+    put(f, el('p', 'crm-hint', 'Keeps the filters and the sorting, so you can open them again in one step.'));
+    var w = put(f, el('div')), lab = put(w, el('label', '', 'Name')), i = put(w, el('input'));
+    i.id = lab.htmlFor = 'crm-view-name';
+    i.maxLength = 40;
+    i.required = true;
+    i.autocomplete = 'off';
+    var acts = put(f, el('div', 'crm-dialog-acts'));
+    put(acts, button('crm-btn', 'Cancel', function () { d.close(); }));
+    put(acts, el('button', 'crm-btn is-main', 'Save view')).type = 'submit';
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = i.value.trim();
+      if (!name) return;
+      prefs.views = (prefs.views || []).filter(function (v) { return v.name !== name; }).concat({ name: name, filter: JSON.parse(JSON.stringify(filter)), sort: { by: sort.by, down: sort.down } }).slice(-20);
+      d.close();
+      savePrefs();
+      draw();
+      tell('View saved');
+    });
+    d.showModal();
+  }
+  function editViews() {
+    var d = dialog('Saved views'), ul = put(d, el('ul', 'crm-views'));
+    prefs.views.forEach(function (v) {
+      var li = put(ul, el('li'));
+      put(li, el('span', '', v.name));
+      put(li, button('crm-link is-bad', 'Delete', function () {
+        prefs.views = prefs.views.filter(function (x) { return x !== v; });
+        li.remove();
+        savePrefs();
+        if (!prefs.views.length) d.close();
+      })).setAttribute('aria-label', 'Delete view ' + v.name);
+    });
+    put(put(d, el('div', 'crm-dialog-acts')), button('crm-btn is-main', 'Done', function () { d.close(); }));
+    d.addEventListener('close', draw);
+    d.showModal();
+  }
+
+  /* ---------- the table: press a column title to sort, tick rows to change many at once ---------- */
+  function tableView(out, hits, again) {
+    var ids = {};
+    hits.forEach(function (l) { ids[l.id] = 1; });
+    Object.keys(picked).forEach(function (id) { if (!ids[id]) delete picked[id]; });
+
+    var order = put(out, el('div', 'crm-order'));   // only on narrow screens, where the column titles are hidden
+    put(order, select('Sort by', Object.keys(COLS).map(function (k) { return [k, 'Sort by ' + COLS[k][0].toLowerCase()]; }), sort.by, function (k) { sort = { by: k, down: !!COLS[k][2] }; again(); }));
+    put(order, button('crm-btn', sort.down ? 'Descending' : 'Ascending', function () { sort.down = !sort.down; again(); out.querySelector('.crm-order .crm-btn').focus(); }));
+
+    var bulk = put(out, el('div', 'crm-bulk'));
+    var table = put(out, el('table', 'crm-leads')), hr = put(put(table, el('thead')), el('tr')), tb = put(table, el('tbody'));
+    table.setAttribute('aria-label', 'Leads');
+    function tick(cell, label, on, fn) {
+      var lab = put(cell, el('label', 'crm-tick')), i = put(lab, el('input'));
+      i.type = 'checkbox';
+      i.checked = on;
+      i.setAttribute('aria-label', label);
+      i.addEventListener('change', function () { fn(i.checked); });
+      return i;
+    }
+    var boxes = [], all = tick(put(hr, el('th', 'c-tick')), 'Select all ' + hits.length + ' leads', false, function (on) {
+      picked = {};
+      if (on) hits.slice(0, 500).forEach(function (l) { picked[l.id] = 1; });
+      boxes.forEach(function (b) { b[1].checked = !!picked[b[0]]; });
+      paintBulk();
+    });
+    Object.keys(COLS).forEach(function (k) {
+      var th = put(hr, el('th', 'c-' + k)), on = sort.by === k;
+      th.scope = 'col';
+      if (on) th.setAttribute('aria-sort', sort.down ? 'descending' : 'ascending');
+      put(th, button(on ? 'is-on' + (sort.down ? ' is-down' : '') : '', COLS[k][0], function () {
+        sort = { by: k, down: sort.by === k ? !sort.down : !!COLS[k][2] };
+        again();
+        out.querySelector('th.c-' + k + ' button').focus();
+      }));
+    });
+    hits.slice(0, shown).forEach(function (l) {
+      var tr = put(tb, el('tr', l.id === open ? 'is-open' : ''));
+      boxes.push([l.id, tick(put(tr, el('td', 'c-tick')), 'Select ' + l.name, !!picked[l.id], function (on) { if (on) picked[l.id] = 1; else delete picked[l.id]; paintBulk(); })]);
+      var who = put(tr, el('td', 'c-name')), b = put(who, button('', l.name, function () { openLead(l.id); }));
+      b.dataset.id = l.id;
+      if (l.id === open) b.setAttribute('aria-current', 'true');
+      if (l.company) put(who, el('span', '', l.company));
+      if (l.service) put(who, el('span', 'crm-narrow', l.service));
+      put(put(tr, el('td', 'c-stage')), el('span', 'crm-stage is-' + l.stage.toLowerCase(), l.stage));
+      put(tr, el('td', 'c-priority' + (l.priority === 'High' ? ' is-high' : ''), l.priority));
+      put(tr, el('td', 'c-service', l.service || 'Not decided'));
+      put(tr, el('td', 'c-source', sourceOf(l)));
+      put(tr, el('td', 'c-created_at', nice(l.created_at)));
+      var n = stuck(l), fu = put(tr, el('td', 'c-follow_up'));
+      if (active(l) && l.follow_up) put(fu, el('span', l.follow_up < today() ? 'is-late' : '', due(l.follow_up)));
+      else if (n) put(fu, el('span', 'is-late', waited(n, l)));
+      put(tr, el('td', 'c-amount', l.amount == null ? '' : money(l.amount)));
+      tr.addEventListener('click', function (e) { if (!e.target.closest('button, label, input') && !String(getSelection())) openLead(l.id); });
+    });
+    if (hits.length > shown) put(out, button('crm-btn crm-showmore', 'Show more', function () { shown += 200; again(); }));
+
+    function paintBulk() {
+      var list = Object.keys(picked).map(Number), n = list.length;
+      all.checked = n > 0 && n === Math.min(hits.length, 500);
+      all.indeterminate = n > 0 && !all.checked;
+      bulk.textContent = '';
+      bulk.classList.toggle('is-on', !!n);
+      if (!n) return;
+      put(bulk, el('strong', '', n + ' selected'));
+      function apply(patch, what) {
+        store.bulk(list, patch).then(function (r) {
+          r.leads.forEach(swap);
+          picked = {};
+          draw();
+          tell(n + (n === 1 ? ' lead ' : ' leads ') + what);
+        }).catch(failed);
+      }
+      put(bulk, select('Move selected leads to a stage', [['', 'Move to']].concat(STAGES.map(function (s) { return [s, s]; })), '', function (v) { if (v) apply({ stage: v }, 'moved to ' + v); }));
+      put(bulk, select('Set the priority of selected leads', [['', 'Priority']].concat(PRIORITIES.map(function (s) { return [s, s]; })), '', function (v) { if (v) apply({ priority: v }, 'set to ' + v.toLowerCase() + ' priority'); }));
+      put(bulk, select('Set a follow-up for selected leads', [['', 'Follow up'], ['1', 'Tomorrow'], ['3', 'In 3 days'], ['7', 'Next week'], ['0', 'Clear']], '', function (v) { if (v) apply({ follow_up: v === '0' ? '' : plus(+v) }, v === '0' ? 'cleared' : 'planned for ' + nice(plus(+v))); }));
+      put(bulk, button('crm-btn', 'Export', function () { exportCsv(hits.filter(function (l) { return picked[l.id]; })); }));
+      put(bulk, button('crm-link is-bad', 'Delete', function () { removeMany(list); }));
+    }
+    paintBulk();
+  }
+  function removeMany(list) {
+    var what = list.length === 1 ? '1 lead' : list.length + ' leads', d = dialog('Delete ' + what + '?');
+    put(d, el('p', '', 'This removes them with their notes and history. It cannot be undone.'));
+    var row = put(d, el('div', 'crm-dialog-acts'));
+    put(row, button('crm-btn', 'Keep them', function () { d.close(); }));
+    put(row, button('crm-btn is-danger', 'Delete ' + what, function () {
+      store.removeMany(list).then(function () {
+        d.close();
+        leads = leads.filter(function (x) { return list.indexOf(x.id) < 0; });
+        picked = {};
+        openLead(0);
+        tell(what + ' deleted');
+      }).catch(function (e) { d.close(); failed(e); });
+    }));
+    d.showModal();
   }
 
   /* ---------- the board: drag a card to another stage, or open it and choose the stage ---------- */
@@ -280,7 +514,7 @@ window.ZLCRM = function (root, store, opts) {
       put(head, el('span', '', sum ? money(sum) : ''));
       var ul = put(col, el('ul'));
       mine.slice(0, CAP).forEach(function (l) { card(ul, l); });
-      if (mine.length > CAP) put(col, button('crm-link', 'Show all ' + mine.length + ' in the list', function () { filter.stage = s; setMode('list'); }));
+      if (mine.length > CAP) put(col, button('crm-link', 'Show all ' + mine.length + ' in the list', function () { filter.is.stage = s; setMode('list'); }));
 
       var depth = 0;   // dragenter and dragleave also fire for the cards inside
       function over(e) { if (drag && byId(drag) && byId(drag).stage !== s) { e.preventDefault(); return true; } }
@@ -399,6 +633,14 @@ window.ZLCRM = function (root, store, opts) {
       change(l, { amount: v === '' ? null : +v });
     });
 
+    function choose(id, label, options, value, fn) {
+      var w = put(plan, el('div')), lab = put(w, el('label', '', label)), s = put(w, select(label, options, value, fn));
+      s.removeAttribute('aria-label');
+      s.id = lab.htmlFor = id;
+    }
+    choose('crm-priority', 'Priority', PRIORITIES.map(function (p) { return [p, p]; }), l.priority, function (v) { change(l, { priority: v }); });
+    if (l.stage === 'Lost') choose('crm-reason', 'Why it was lost', [['', 'Not noted']].concat(REASONS.map(function (p) { return [p, p]; })), l.lost_reason, function (v) { change(l, { lost_reason: v }); });
+
     var facts = put(side, el('dl', 'crm-facts'));
     [['Service', l.service], ['Email', l.email], ['Phone', l.phone], ['Budget', l.budget], ['Needed', l.timeline], ['Reply by', l.reply_by],
       ['Found us through', l.source && sourceOf(l) !== l.source ? sourceOf(l) + ' (' + l.source + ')' : l.source], ['Came from', (CHANNELS[l.channel] || l.channel) + (l.source_page ? ', ' + l.source_page : '')], ['Received', nice(l.created_at) + ', ' + clock(l.created_at)]]
@@ -409,6 +651,13 @@ window.ZLCRM = function (root, store, opts) {
         put(x, el('dd', '', f[1]));
       });
     if (l.details) put(side, el('p', 'crm-details', l.details));
+    var mail = l.email.toLowerCase(), tail = d.slice(-10);
+    var same = leads.filter(function (x) { return x.id !== l.id && (mail && x.email.toLowerCase() === mail || tail.length === 10 && phoneDigits(x.phone).slice(-10) === tail); });
+    if (same.length) {
+      put(side, el('h3', 'crm-same', 'Other enquiries from this customer'));
+      var sl = put(side, el('ul', 'crm-list'));
+      same.forEach(function (x) { row(sl, x, 'all'); });
+    }
     var minor = put(side, el('div', 'crm-minor'));
     put(minor, button('crm-link', 'Edit details', function () { editLead(l); }));
     put(minor, button('crm-link is-bad', 'Delete lead', function () { removeLead(l); }));
@@ -525,67 +774,18 @@ window.ZLCRM = function (root, store, opts) {
     d.showModal();
   }
 
-  /* ---------- reports: one colour, with a number on every bar ---------- */
-  function reportsView() {
-    var won = leads.filter(function (l) { return l.stage === 'Won'; }), lost = leads.filter(function (l) { return l.stage === 'Lost'; });
-    function total(list) { return list.reduce(function (n, l) { return n + (l.amount || 0); }, 0); }
-    var quoted = leads.filter(function (l) { return l.stage === 'Quoted'; });
-    var facts = put(main, el('dl', 'crm-totals'));
-    [['Waiting for an answer', money(total(quoted)), quoted.length + (quoted.length === 1 ? ' quote' : ' quotes')],
-      ['Won', money(total(won)), won.length + (won.length === 1 ? ' project' : ' projects')],
-      ['Win rate', won.length + lost.length ? Math.round(won.length / (won.length + lost.length) * 100) + '%' : 'No data yet', won.length + ' won, ' + lost.length + ' lost']]
-      .forEach(function (x) { var b = put(facts, el('div')); put(b, el('dt', '', x[0])); put(b, el('dd', '', x[1])); put(b, el('dd', 'crm-sub', x[2])); });
-
-    var from = {};
-    leads.forEach(function (l) {
-      var s = sourceOf(l), x = from[s] = from[s] || { name: s, all: 0, won: 0, lost: 0, value: 0 };
-      x.all++;
-      if (l.stage === 'Won') { x.won++; x.value += l.amount || 0; }
-      if (l.stage === 'Lost') x.lost++;
-    });
-    var rows = Object.keys(from).map(function (k) { return from[k]; }).sort(function (a, b) { return b.value - a.value || b.won - a.won || b.all - a.all; });
-    var src = put(main, el('section', 'crm-block'));
-    put(src, el('h2', '', 'Where your customers come from'));
-    if (!rows.length) put(src, el('p', 'crm-empty', 'No leads yet.'));
-    else {
-      var table = put(src, el('table', 'crm-table')), hr = put(put(table, el('thead')), el('tr')), tb = put(table, el('tbody'));
-      ['Source', 'Leads', 'Won', 'Win rate', 'Won value'].forEach(function (h) { put(hr, el('th', '', h)).scope = 'col'; });
-      rows.forEach(function (x) {
-        var tr = put(tb, el('tr')), th = put(tr, el('th'));
-        th.scope = 'row';
-        put(th, button('crm-link', x.name, function () { filter = { text: '', stage: '', service: '', source: x.name }; view = 'leads'; draw(); }));
-        [x.all, x.won, x.won + x.lost ? Math.round(x.won / (x.won + x.lost) * 100) + '%' : 'None closed', money(x.value)].forEach(function (v) { put(tr, el('td', '', v)); });
-      });
-      if (!opts.demo) put(src, el('p', 'crm-help', 'To track a link you share, add its source to the end, such as zailabs.co.in/?utm_source=instagram.'));
-    }
-    var grid = put(main, el('div', 'crm-charts'));
-    function bars(title, rows) {
-      var s = put(grid, el('section'));
-      put(s, el('h2', '', title));
-      var max = Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat(1)), ul = put(s, el('ul', 'crm-bars'));
-      rows.forEach(function (r) {
-        var li = put(ul, el('li'));
-        put(li, el('span', '', r[0]));
-        put(put(li, el('span', 'crm-track')), el('i')).style.width = r[1] / max * 100 + '%';
-        put(li, el('b', '', r[1]));
-      });
-    }
-    var months = [], now = new Date();
-    for (var i = 5; i >= 0; i--) months.push(new Date(now.getFullYear(), now.getMonth() - i, 1));
-    bars('Leads by month', months.map(function (m) {
-      var key = iso(m).slice(0, 7);
-      return [m.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }), leads.filter(function (l) { return l.created_at.slice(0, 7) === key; }).length];
-    }));
-    bars('Leads by stage', STAGES.map(function (s) { return [s, leads.filter(function (l) { return l.stage === s; }).length]; }));
-    var by = {};
-    leads.forEach(function (l) { var s = l.service || 'Not decided'; by[s] = (by[s] || 0) + 1; });
-    bars('Leads by service', Object.keys(by).map(function (s) { return [s, by[s]]; }).sort(function (a, b) { return b[1] - a[1]; }));
-  }
+  /* ---------- dashboard (js/crm-dash.js) ---------- */
+  var dash = window.ZLCRMDash({
+    el: el, put: put, button: button, select: select, dialog: dialog, row: row, tell: tell, failed: failed, openLead: openLead,
+    money: money, nice: nice, clock: clock, iso: iso, date: date, today: today, active: active, dims: DIMS, demo: opts.demo, store: store,
+    leads: function () { return leads; }, prefs: function () { return prefs; }, save: savePrefs, redraw: function () { draw(); },
+    leadsWhere: function (f, by) { if (by) sort = { by: by, down: !!COLS[by][2] }; filter = Object.assign(blank(), f); mode = 'list'; shown = 100; view = 'leads'; openLead(0); }
+  });
 
   /* ---------- export ---------- */
   function exportCsv(list) {
     var cols = [['Received', 'created_at'], ['Name', 'name'], ['Company', 'company'], ['Email', 'email'], ['Phone', 'phone'], ['Service', 'service'], ['Details', 'details'],
-      ['Budget', 'budget'], ['Needed', 'timeline'], ['Reply by', 'reply_by'], ['Found us through', 'source'], ['Stage', 'stage'], ['In stage since', 'stage_at'], ['Quote', 'amount'], ['Follow up', 'follow_up']];
+      ['Budget', 'budget'], ['Needed', 'timeline'], ['Reply by', 'reply_by'], ['Found us through', 'source'], ['Stage', 'stage'], ['Priority', 'priority'], ['Lost reason', 'lost_reason'], ['In stage since', 'stage_at'], ['Quote', 'amount'], ['Follow up', 'follow_up']];
     function cell(v) {
       v = v == null ? '' : String(v);
       if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;   // stops spreadsheets running it as a formula
@@ -638,13 +838,14 @@ window.ZLCRM = function (root, store, opts) {
       if (bad) { tell('Enter whole days, from 0 to 365.', true); return bad.focus(); }
       store.limits(v).then(function (r) { limits = r.limits; tell('Saved'); }).catch(failed);
     });
-    if (opts.tools) opts.tools({ main: main, el: el, put: put, button: button, select: select, tell: tell, failed: failed, refresh: refresh, today: today });
+    if (opts.tools) opts.tools({ main: main, el: el, put: put, button: button, select: select, tell: tell, failed: failed, refresh: refresh, today: today, nice: nice, clock: clock });
   }
 
   function refresh(id) {
     return store.all().then(function (r) {
       leads = r.leads;
       limits = r.limits;
+      if (r.prefs && !Array.isArray(r.prefs)) prefs = r.prefs;
       if (id) { view = 'today'; openLead(id); } else draw();
     });
   }

@@ -4,6 +4,7 @@
 declare(strict_types=1);
 define('ZL_CRM', 1);
 require __DIR__ . '/crm/lib/boot.php';
+require __DIR__ . '/crm/lib/alert.php';
 
 set_exception_handler(function (Throwable $e) {
     error_log('[zl-enquiry] ' . $e->getMessage());
@@ -35,16 +36,9 @@ if (!allow('enquiry-ip:' . ip(), 10, 10) || !allow('enquiry:' . mb_strtolower($f
 $f['channel'] = ($in['channel'] ?? '') === 'chat' ? 'chat' : 'form';
 $id = insert_lead($f);
 
-// Email yourself about it. The message has no contact details, only a link to the CRM.
-$to = config()['notify_to'] ?? '';
-if ($to !== '' && email_ok($to)) {
-    $host = preg_replace('/[^a-z0-9.:-]/i', '', $_SERVER['HTTP_HOST'] ?? 'zailabs.co.in');
-    $from = config()['notify_from'] ?? '';
-    $head = ['Content-Type' => 'text/plain; charset=UTF-8'] + (email_ok($from) ? ['From' => 'Zai Labs CRM <' . $from . '>'] : []);
-    try {
-        if (!@mail($to, 'New enquiry: ' . mb_encode_mimeheader($f['service'], 'UTF-8'), "A new enquiry is in the CRM.\n\nService: {$f['service']}\n\nhttps://$host/crm/#lead-$id\n", $head)) {
-            error_log('[zl-enquiry] notification email was not accepted');
-        }
-    } catch (Throwable $e) { error_log('[zl-enquiry] ' . $e->getMessage()); }
-}
-reply_json(['ok' => true]);
+// The visitor gets the answer first, so a slow mail server never keeps them waiting
+ignore_user_abort(true);
+send_json(['ok' => true]);
+if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+elseif (function_exists('litespeed_finish_request')) litespeed_finish_request();
+alert_new_lead($id);

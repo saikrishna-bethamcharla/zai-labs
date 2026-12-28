@@ -26,8 +26,21 @@
     add: function (lead) { return call('add', lead); },
     note: function (id, body) { return call('note', { id: id, body: body }); },
     limits: function (days) { return call('limits', days); },
-    remove: function (id) { return call('delete', { id: id }); }
+    remove: function (id) { return call('delete', { id: id }); },
+    bulk: function (ids, patch) { return inParts(ids, function (part) { return call('bulk', { ids: part, patch: patch }); }); },
+    removeMany: function (ids) { return inParts(ids, function (part) { return call('bulk_delete', { ids: part }); }); },
+    prefs: function (p) { return call('prefs', { prefs: p }); },
+    activity: function () { return call('activity'); }
   };
+
+  // The server takes up to 500 leads at a time
+  function inParts(ids, send) {
+    var out = { leads: [] };
+    return (function next(at) {
+      if (at >= ids.length) return Promise.resolve(out);
+      return send(ids.slice(at, at + 500)).then(function (r) { out.leads = out.leads.concat(r.leads || []); return next(at + 500); });
+    })(0);
+  }
 
   /* ---------- reading a CSV file from Google Sheets ---------- */
   function parseCsv(text) {
@@ -91,6 +104,39 @@
       if (text) put(s, el('p', 'crm-help', text));
       return s;
     }
+
+    /* email alerts */
+    var al = block('Email alerts', 'Each new enquiry from the website is emailed to these people, with the customer’s contact details and project. Replying to the email writes to the customer.');
+    var af = put(al, el('form', 'crm-form'));
+    af.noValidate = true;
+    call('alerts').then(function (r) {
+      var onLab = put(af, el('label', 'crm-check')), on = put(onLab, el('input'));
+      on.type = 'checkbox';
+      on.checked = r.alerts.on;
+      put(onLab, el('span', '', 'Send an email for each new enquiry'));
+      var w = put(af, el('div')), l = put(w, el('label', '', 'Send to, one address on each line, up to 5')), to = put(w, el('textarea'));
+      to.id = l.htmlFor = 'crm-alert-to';
+      to.rows = 3;
+      to.spellcheck = false;
+      to.value = r.alerts.to.join('\n');
+      var last = put(af, el('p', 'crm-hint'));
+      function paint(a) {
+        last.textContent = !a.last ? 'No alert has been sent yet.' : a.last.failed.length ? 'Last alert, ' + when(a.last.at) + ': the mail server refused ' + a.last.failed.join(', ') + '.'
+          : 'Last alert left the server ' + when(a.last.at) + '. If it is not in the inbox, look in Spam.';
+      }
+      function when(s) { return ui.nice(s) + ' at ' + ui.clock(s); }
+      function list() { return to.value.split(/[\s,;]+/).filter(Boolean); }
+      function saveAlerts() { return call('alerts', { on: on.checked, to: list() }).then(function (x) { to.value = x.alerts.to.join('\n'); paint(x.alerts); }); }
+      paint(r.alerts);
+      var acts = put(af, el('div', 'crm-acts'));
+      put(acts, el('button', 'crm-btn is-main', 'Save')).type = 'submit';
+      var test = put(acts, ui.button('crm-btn', 'Save and send a test email', function () {
+        test.disabled = true;
+        saveAlerts().then(function () { return call('alert_test', {}); }).then(function (x) { paint(x.alerts); ui.tell('Test email sent to ' + x.alerts.to.length + (x.alerts.to.length === 1 ? ' address' : ' addresses')); })
+          .catch(ui.failed).then(function () { test.disabled = false; });
+      }));
+      af.addEventListener('submit', function (e) { e.preventDefault(); saveAlerts().then(function () { ui.tell('Saved'); }).catch(ui.failed); });
+    }).catch(function (e) { put(af, el('p', 'crm-empty', e.message)); });
 
     /* import */
     var imp = block('Import from Google Sheets', 'In the Sheet, choose File, Download, Comma-separated values (.csv). Then choose that file here. Importing the same file twice does not create duplicates.');
@@ -177,6 +223,7 @@
       i.autocomplete = auto;
       i.maxLength = 72;
       i.required = true;
+      window.ZLEye(i);
       return i;
     }
     var cur = pw('crm-pw', 'Current password', 'current-password'), next = pw('crm-pw2', 'New password, at least 12 characters', 'new-password');

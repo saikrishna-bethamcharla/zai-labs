@@ -7,7 +7,7 @@
   'use strict';
   var root = document.getElementById('crmDemo');
   if (!root || !window.ZLCRM) return;
-  var STORE = 'zl-crm-demo-2';
+  var STORE = 'zl-crm-demo-3';
 
   function pad(n) { return ('0' + n).slice(-2); }
   function stamp(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':00'; }
@@ -42,6 +42,7 @@
       out.leads.push({ id: id, name: s[0], company: s[1], email: s[0].toLowerCase().replace(/[^a-z]+/g, '.') + '@example.com', phone: '+91 00000 ' + (10000 + i * 137),
         service: s[2], details: s[3], budget: s[4], timeline: ['Within a month', 'No fixed date', 'In 1 to 3 months'][i % 3], reply_by: ['WhatsApp', 'Email', 'Phone call'][i % 3],
         source: s[9] === 'manual' ? 'Referral' : ['google.com', '', 'instagram.com', 'Referral'][i % 4], source_page: s[9] === 'manual' ? '' : 'contact.html', channel: s[9], stage: s[5], amount: s[6], follow_up: s[7] === null ? '' : day(s[7]),
+        priority: i % 5 === 3 ? 'High' : i % 7 === 5 ? 'Low' : 'Normal', lost_reason: s[5] === 'Lost' ? ['Price', 'No reply', 'Timing'][i % 3] : '',
         stage_at: s[5] === 'New' ? t : ago(Math.floor(s[8] * 0.7), 10, 0), created_at: t });
       var h = out.history[id] = [];
       if (s[5] !== 'New') h.unshift({ kind: 'change', body: 'Moved from New to Contacted', author: 'Demo user', created_at: t });
@@ -65,7 +66,7 @@
   function nice(s) { var p = s.split('-'); return new Date(+p[0], p[1] - 1, +p[2]).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
   function create(v, channel, note) {
     var l = Object.assign({ company: '', email: '', phone: '', service: '', details: '', budget: '', timeline: '', reply_by: '', source: '', source_page: '' }, v,
-      { id: db.next++, channel: channel, stage: 'New', amount: null, follow_up: '', stage_at: stamp(new Date()), created_at: stamp(new Date()) });
+      { id: db.next++, channel: channel, stage: 'New', priority: 'Normal', lost_reason: '', amount: null, follow_up: '', stage_at: stamp(new Date()), created_at: stamp(new Date()) });
     db.leads.unshift(l);
     db.history[l.id] = [];
     if (note) log(l.id, 'change', note);
@@ -73,7 +74,7 @@
   }
 
   var store = {
-    all: function () { return done({ leads: db.leads, limits: db.limits }); },
+    all: function () { return done({ leads: db.leads, limits: db.limits, prefs: db.prefs }); },
     history: function (id) { return done({ history: db.history[id] || [] }); },
     save: function (id, patch) {
       var l = find(id), edited = false;
@@ -81,10 +82,12 @@
         var v = patch[k], old = l[k];
         if (v === old) return;
         l[k] = v;
-        if (k === 'stage') l.stage_at = stamp(new Date());
+        if (k === 'stage') { l.stage_at = stamp(new Date()); if (old === 'Lost') l.lost_reason = ''; }
         if (k === 'stage') log(id, 'change', 'Moved from ' + old + ' to ' + v);
         else if (k === 'amount') log(id, 'change', v == null ? 'Quote removed' : 'Quote set to ₹' + v.toLocaleString('en-IN'));
         else if (k === 'follow_up') log(id, 'change', v ? 'Follow-up set for ' + nice(v) : 'Follow-up cleared');
+        else if (k === 'priority') log(id, 'change', 'Priority set to ' + v);
+        else if (k === 'lost_reason') log(id, 'change', v ? 'Lost because: ' + v : 'Lost reason cleared');
         else edited = true;
       });
       if (edited) log(id, 'change', 'Contact or project details edited');
@@ -93,6 +96,15 @@
     add: function (v) { return done({ lead: create(v, 'manual', 'Added by hand') }); },
     note: function (id, body) { log(id, 'note', body); return done({ history: db.history[id] }); },
     limits: function (days) { db.limits = days; return done({ limits: days }); },
+    prefs: function (p) { db.prefs = p; return done({}); },
+    activity: function () {
+      var all = [];
+      db.leads.forEach(function (l) { (db.history[l.id] || []).forEach(function (h) { all.push(Object.assign({ lead_id: l.id, name: l.name }, h)); }); });
+      all.sort(function (a, b) { return a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : 0; });
+      return done({ activity: all.slice(0, 20) });
+    },
+    bulk: function (ids, patch) { ids.forEach(function (id) { store.save(id, patch); }); return done({ leads: ids.map(find) }); },
+    removeMany: function (ids) { ids.forEach(function (id) { store.remove(id); }); return done({}); },
     remove: function (id) {
       db.leads = db.leads.filter(function (l) { return l.id !== id; });
       delete db.history[id];

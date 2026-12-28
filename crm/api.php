@@ -3,6 +3,7 @@
 declare(strict_types=1);
 define('ZL_CRM', 1);
 require __DIR__ . '/lib/boot.php';
+require __DIR__ . '/lib/alert.php';
 
 headers_private();
 set_exception_handler(function (Throwable $e) {
@@ -35,9 +36,12 @@ function note_change(int $id, string $kind, string $body, string $author): void 
 if (!$post) {
     if ($do === 'all') {
         $rows = q('SELECT * FROM crm_leads ORDER BY created_at DESC, id DESC LIMIT 10000')->fetchAll();
-        reply_json(['ok' => true, 'leads' => array_map('lead_out', $rows), 'limits' => limits()]);
+        reply_json(['ok' => true, 'leads' => array_map('lead_out', $rows), 'limits' => limits(), 'prefs' => setting('ui:' . $me['id']) ?: null]);
     }
     if ($do === 'history') reply_json(['ok' => true, 'history' => history((int)($_GET['id'] ?? 0))]);
+    if ($do === 'activity') reply_json(['ok' => true, 'activity' => q('SELECT h.lead_id, l.name, h.kind, h.body, h.author, h.created_at FROM crm_history h
+        JOIN crm_leads l ON l.id = h.lead_id ORDER BY h.id DESC LIMIT 20')->fetchAll()]);
+    if ($do === 'alerts') reply_json(['ok' => true, 'alerts' => alerts()]);
     if ($do === 'backup') {
         audit('Downloaded a backup', $me['name']);
         header('Content-Type: application/sql; charset=utf-8');
@@ -56,6 +60,62 @@ if (!is_array($in)) fail('Unknown request.', 400);
 
 const EDITABLE = ['name', 'company', 'email', 'phone', 'service', 'details', 'budget', 'timeline', 'source'];
 
+/** Checks the wanted changes and saves them with a history line for each. Run it inside a transaction. */
+function change_lead(int $id, array $patch, string $author): void {
+    $old = lead($id);
+    $set = [];
+    $notes = [];
+    foreach (EDITABLE as $k) {
+        if (!array_key_exists($k, $patch)) continue;
+        $v = clean_text($patch[$k], FIELD_MAX[$k], $k === 'details');
+        if ($k === 'name' && $v === '') fail('Enter a name.');
+        if ($k === 'email' && $v !== '' && !email_ok($v)) fail('Check the email address.');
+        if ($v !== $old[$k]) { $set[$k] = $v; $notes['edit'] = 'Contact or project details edited'; }
+    }
+    if (array_key_exists('stage', $patch)) {
+        if (!in_array($patch['stage'], STAGES, true)) fail('Choose a stage from the list.');
+        if ($patch['stage'] !== $old['stage']) {
+            $set['stage'] = $patch['stage'];
+            $set['stage_at'] = now(); $notes[] = 'Moved from ' . $old['stage'] . ' to ' . $patch['stage'];
+            if ($old['stage'] === 'Lost') $set['lost_reason'] = '';
+        }
+    }
+    if (array_key_exists('priority', $patch) && $patch['priority'] !== $old['priority']) {
+        if (!in_array($patch['priority'], PRIORITIES, true)) fail('Choose a priority from the list.');
+        $set['priority'] = $patch['priority'];
+        $notes[] = 'Priority set to ' . $patch['priority'];
+    }
+    if (array_key_exists('lost_reason', $patch) && $patch['lost_reason'] !== $old['lost_reason']) {
+        if ($patch['lost_reason'] !== '' && !in_array($patch['lost_reason'], LOST_REASONS, true)) fail('Choose a reason from the list.');
+        $set['lost_reason'] = $patch['lost_reason'];
+        $notes[] = $patch['lost_reason'] === '' ? 'Lost reason cleared' : 'Lost because: ' . $patch['lost_reason'];
+    }
+    if (array_key_exists('amount', $patch)) {
+        $a = $patch['amount'];
+        if ($a !== null && (!is_numeric($a) || $a < 0 || $a > 9999999999)) fail('Enter the quote as a number.');
+        $a = $a === null ? null : number_format((float)$a, 2, '.', '');
+        if ($a !== $old['amount']) { $set['amount'] = $a; $notes[] = $a === null ? 'Quote removed' : 'Quote set to ₹' . rtrim(rtrim($a, '0'), '.'); }
+    }
+    if (array_key_exists('follow_up', $patch)) {
+        $d = (string)($patch['follow_up'] ?? '');
+        if ($d !== '' && !valid_date($d)) fail('Choose a valid date.');
+        if ($d !== (string)$old['follow_up']) {
+            $set['follow_up'] = $d === '' ? null : $d;
+            $notes[] = $d === '' ? 'Follow-up cleared' : 'Follow-up set for ' . date('j M Y', strtotime($d));
+        }
+    }
+    if ($set) {
+        $set['updated_at'] = now();
+        q('UPDATE crm_leads SET ' . implode(', ', array_map(fn($k) => "$k = ?", array_keys($set))) . ' WHERE id = ?', [...array_values($set), $id]);
+        foreach ($notes as $n) note_change($id, 'change', $n, $author);
+    }
+}
+function ids(array $in): array {
+    $ids = array_values(array_unique(array_filter(is_array($in['ids'] ?? null) ? $in['ids'] : [], fn($i) => is_int($i) && $i > 0)));
+    if (!$ids || count($ids) > 500) fail('Choose between 1 and 500 leads.');
+    return $ids;
+}
+
 switch ($do) {
     case 'add':
         $f = clean_fields($in, EDITABLE);
@@ -67,43 +127,50 @@ switch ($do) {
 
     case 'save':
         $id = (int)($in['id'] ?? 0);
-        $old = lead($id);
-        $patch = is_array($in['patch'] ?? null) ? $in['patch'] : [];
-        $set = [];
-        $notes = [];
-        foreach (EDITABLE as $k) {
-            if (!array_key_exists($k, $patch)) continue;
-            $v = clean_text($patch[$k], FIELD_MAX[$k], $k === 'details');
-            if ($k === 'name' && $v === '') fail('Enter a name.');
-            if ($k === 'email' && $v !== '' && !email_ok($v)) fail('Check the email address.');
-            if ($v !== $old[$k]) { $set[$k] = $v; $notes['edit'] = 'Contact or project details edited'; }
-        }
-        if (array_key_exists('stage', $patch)) {
-            if (!in_array($patch['stage'], STAGES, true)) fail('Choose a stage from the list.');
-            if ($patch['stage'] !== $old['stage']) { $set['stage'] = $patch['stage']; $set['stage_at'] = now(); $notes[] = 'Moved from ' . $old['stage'] . ' to ' . $patch['stage']; }
-        }
-        if (array_key_exists('amount', $patch)) {
-            $a = $patch['amount'];
-            if ($a !== null && (!is_numeric($a) || $a < 0 || $a > 9999999999)) fail('Enter the quote as a number.');
-            $a = $a === null ? null : number_format((float)$a, 2, '.', '');
-            if ($a !== $old['amount']) { $set['amount'] = $a; $notes[] = $a === null ? 'Quote removed' : 'Quote set to ₹' . rtrim(rtrim($a, '0'), '.'); }
-        }
-        if (array_key_exists('follow_up', $patch)) {
-            $d = (string)($patch['follow_up'] ?? '');
-            if ($d !== '' && !valid_date($d)) fail('Choose a valid date.');
-            if ($d !== (string)$old['follow_up']) {
-                $set['follow_up'] = $d === '' ? null : $d;
-                $notes[] = $d === '' ? 'Follow-up cleared' : 'Follow-up set for ' . date('j M Y', strtotime($d));
-            }
-        }
-        if ($set) {
-            $set['updated_at'] = now();
-            db()->beginTransaction();
-            q('UPDATE crm_leads SET ' . implode(', ', array_map(fn($k) => "$k = ?", array_keys($set))) . ' WHERE id = ?', [...array_values($set), $id]);
-            foreach ($notes as $n) note_change($id, 'change', $n, $me['name']);
-            db()->commit();
-        }
+        db()->beginTransaction();
+        change_lead($id, is_array($in['patch'] ?? null) ? $in['patch'] : [], $me['name']);
+        db()->commit();
         reply_json(['ok' => true, 'lead' => lead_out(lead($id)), 'history' => history($id)]);
+
+    case 'bulk':
+        $ids = ids($in);
+        $patch = array_intersect_key(is_array($in['patch'] ?? null) ? $in['patch'] : [], array_flip(['stage', 'priority', 'follow_up']));
+        if (!$patch) fail('Choose what to change.');
+        db()->beginTransaction();   // all of them change, or none
+        foreach ($ids as $id) change_lead($id, $patch, $me['name']);
+        db()->commit();
+        reply_json(['ok' => true, 'leads' => array_map(fn($id) => lead_out(lead($id)), $ids)]);
+
+    case 'bulk_delete':
+        $ids = ids($in);
+        q('DELETE FROM crm_leads WHERE id IN (' . implode(',', $ids) . ')');   // whole numbers, checked in ids()
+        audit('Deleted ' . count($ids) . ' leads', $me['name']);
+        reply_json(['ok' => true]);
+
+    case 'prefs':   // this person's dashboard and saved views
+        $p = $in['prefs'] ?? null;
+        if (!is_array($p) || strlen((string)json_encode($p, JSON_UNESCAPED_UNICODE)) > 30000) fail('That is too much to save. Remove a widget or a view first.');
+        set_setting('ui:' . $me['id'], $p);
+        reply_json(['ok' => true]);
+
+    case 'alerts':
+        $to = array_values(array_unique(array_filter(array_map(fn($e) => clean_text($e, 254), is_array($in['to'] ?? null) ? $in['to'] : []))));
+        if (count($to) > ALERT_MAX) fail('Use up to ' . ALERT_MAX . ' addresses.');
+        foreach ($to as $e) if (!mail_ok($e)) fail("Check this address: $e");
+        if (!empty($in['on']) && !$to) fail('Add at least one address.');
+        set_setting('alerts', ['on' => !empty($in['on']), 'to' => $to]);
+        audit('Email alerts changed', $me['name']);
+        reply_json(['ok' => true, 'alerts' => alerts()]);
+
+    case 'alert_test':
+        if (!allow('alert-test:' . $me['id'], 5, 15)) fail('Too many tests. Wait 15 minutes.', 429);
+        $to = alerts()['to'];
+        if (!$to) fail('Save at least one address first.');
+        $failed = send_alert(['id' => 0, 'name' => 'Asha Rao', 'company' => 'Sample Bakery', 'email' => '', 'phone' => '', 'reply_by' => 'WhatsApp', 'service' => 'Website Development',
+            'budget' => 'Not sure yet', 'timeline' => 'Within a month', 'source' => 'Google', 'channel' => 'form', 'source_page' => 'contact.html', 'created_at' => now(),
+            'details' => 'This is made-up text. In a real alert, the customer’s own words appear here, with buttons to call, email or WhatsApp them.'], $to, true);
+        if ($failed) fail('The mail server refused: ' . implode(', ', $failed), 502);
+        reply_json(['ok' => true, 'alerts' => alerts()]);
 
     case 'note':
         $id = (int)($in['id'] ?? 0);

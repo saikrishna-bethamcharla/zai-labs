@@ -38,8 +38,7 @@ return [
     // true: also ask for a code from your phone, which is safer.
     'two_step' => false,
 
-    // Where to email you about new enquiries. Leave notify_to empty for no emails.
-    'notify_to' => '',
+    // The address that enquiry alerts are sent from. Choose who receives them in the CRM, under Settings.
     'notify_from' => 'no-reply@zailabs.co.in',
 
     // Only for a lost password. See the end of this guide.
@@ -70,6 +69,19 @@ To add two-step sign-in later, set `'two_step' => true`. At your next sign-in, t
 1. Send one enquiry through the contact form and one through the chat.
 2. Check that both appear in the CRM.
 
+## Email alerts for new enquiries
+
+In the CRM, open Settings > Email alerts. Add up to 5 addresses, one on each line, then choose **Save and send a test email**. Look in Spam the first time, and mark the message as not spam.
+
+Each alert holds the customer's contact details and project, with buttons to call, email or WhatsApp them. Pressing Reply writes to the customer. An enquiry is always saved in the CRM, even if its email cannot be sent.
+
+Until you save that screen, the CRM uses the addresses in an optional file called `zl-crm-alerts.php`, next to `zl-crm-config.php`:
+
+```php
+<?php
+return ['first@example.com', 'second@example.com'];
+```
+
 ## 7. Turn on the daily backup
 
 In hPanel, open Advanced > Cron Jobs and add a job that runs once a day:
@@ -89,7 +101,7 @@ The CRM records whether a visitor came from Google, Instagram and so on. Apps of
 - Instagram bio: `https://zailabs.co.in/?utm_source=instagram`
 - WhatsApp status: `https://zailabs.co.in/?utm_source=whatsapp`
 
-Results are in Reports, under "Where your customers come from".
+Results are on the Dashboard, under "Results by source".
 
 ## Updating the CRM later
 
